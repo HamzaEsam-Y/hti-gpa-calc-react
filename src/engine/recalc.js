@@ -14,12 +14,15 @@ export function displayGpa(v) {
 
 export function maxAllowedCredits(cgpa, semId, completedHours = 0) {
   cgpa = cgpaRound(cgpa);
-  if (semId === "summer_term") return { max: cgpa >= 3.0 ? 9 : 6 };
-  if (completedHours <= 0) return { max: 21 };
-  if (cgpa >= 3.0) return { max: 21 };
-  if (cgpa >= 2.0) return { max: 18 };
-  if (cgpa >= 1.0) return { max: 15 };
-  return { max: 12 };
+  if (semId === "summer_term") {
+    if (cgpa >= 3.0) return { max: 9, reason: "فصل صيفي (المادة 14): حد أقصى 9 ساعات لمعدل 3.00 فأكثر" };
+    return { max: 6, reason: "فصل صيفي (المادة 14): حد أقصى 6 ساعات لمعدل أقل من 3.00" };
+  }
+  if (completedHours <= 0) return { max: 21, reason: "أول فصل للطالب (بلا معدل تراكمي): حد أقصى 21 ساعة (المادة 14)" };
+  if (cgpa >= 3.0) return { max: 21, reason: "المعدل 3.00 فأكثر: حد أقصى 21 ساعة معتمدة (المادة 14)" };
+  if (cgpa >= 2.0) return { max: 18, reason: "المعدل من 2.00 إلى أقل من 3.00: حد أقصى 18 ساعة معتمدة (المادة 14)" };
+  if (cgpa >= 1.0) return { max: 15, reason: "⚠️ المعدل من 1.00 إلى أقل من 2.00: حد أقصى 15 ساعة معتمدة (المادة 14)" };
+  return { max: 12, reason: "⚠️ المعدل أقل من 1.00: حد أقصى 12 ساعة معتمدة (المادة 14)" };
 }
 
 // catalog credits are locked for catalog courses (same as the fixed site's row lock)
@@ -201,6 +204,7 @@ export function computeAll(state) {
     Object.assign(semesters[sem.id], {
       sgpa: displayGpa(sg), capped, capNotes: adj ? adj.notes : [],
       maxAllowed: lim.max, overLimit: raw.hours > lim.max,
+      limitText: `تنبيه اللائحة (المادة 14): تجاوزت سقف التسجيل المسموح لمعدلك (${lim.max} ساعة)؛ ساعتك المسجلة حالياً ${raw.hours} ساعة. ${lim.reason}`,
       underMin: sem.id !== "summer_term" && raw.hours > 0 && raw.hours < 9,
     });
   });

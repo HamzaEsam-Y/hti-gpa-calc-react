@@ -1,10 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { createRoot } from "react-dom/client";
-import markup from "./markup.html?raw";
-import { loadLegacy } from "./loadLegacy.js";
-
-function App() {
-  useEffect(() => { loadLegacy(); }, []);
-  return <div className="contents" dangerouslySetInnerHTML={{ __html: markup }} />;
-}
+import App from "./app/App.jsx";
 createRoot(document.getElementById("root")).render(<App />);
