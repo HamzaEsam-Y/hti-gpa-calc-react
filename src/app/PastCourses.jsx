@@ -191,6 +191,7 @@ export default function PastCourses({ state, update, toast, open, onClose }) {
         totalEarnedHours += p.credits;
       });
       s.prevHours = String(totalEarnedHours);
+      s.currentViewYear = batch;
       s.hasConfiguredPastCourses = true;
       const conf = Array.isArray(s.pastConfirmedBatches) ? s.pastConfirmedBatches.slice() : [];
       const names = conf.map((x) => (typeof x === "string" ? x : x && x.b));

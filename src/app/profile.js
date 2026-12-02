@@ -72,7 +72,7 @@ export function saveProfile(e, state, update, toast) {
 
   update((s) => {
     s.name = name; s.code = code; s.year = year;
-    s.batch = batch; s.currentViewYear = batch;
+    s.batch = batch;
     if (batch !== "الفرقة الأولى") {
       s.hasPriorWarnings = modalHasWarn;
       s.priorWarningsCount = modalWarnCount;

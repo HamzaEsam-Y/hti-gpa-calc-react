@@ -106,7 +106,7 @@ function CourseRow({ state, semId, idx, row, info, patchRow, deleteRow, toast })
   );
 }
 
-export default function Calculator({ state, update, toast }) {
+export default function Calculator({ state, update, toast, openPastCourses }) {
   const [activeSem, setActiveSem] = useState("term_1");
   const [explain, setExplain] = useState(false);
   const view = state.currentViewYear;
@@ -185,7 +185,7 @@ export default function Calculator({ state, update, toast }) {
             </div>
           </div>
 
-            <button id="pastCoursesBtn" type="button" onClick={() => props.openPastCourses && props.openPastCourses()} className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs rounded-xl shadow-sm transition shrink-0">
+            <button id="pastCoursesBtn" type="button" onClick={() => openPastCourses && openPastCourses()} className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs rounded-xl shadow-sm transition shrink-0">
               <Icon name="check-square" className="w-4 h-4 text-emerald-200" />
               <span>تحديد / تعديل المقررات السابقة المجتازة 📋</span>
             </button>
@@ -289,6 +289,16 @@ export default function Calculator({ state, update, toast }) {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div><h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2"><Icon name="layers" className="w-4 h-4 text-emerald-600" /><span id="activeYearSemestersTitle">مقررات {view} (الفصول الثلاثة)</span></h3></div>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {ALL_BATCHES.map((b) => (
+              <button key={b} id={`year-tab-${b.replace(/\s+/g, "-")}`} type="button"
+                onClick={() => update((s) => { s.currentViewYear = b; return s; }, "تبديل الفرقة")}
+                className={"year-tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs transition border " + (b === view ? "font-black bg-emerald-600 text-white border-emerald-600 shadow-sm" : "font-bold bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200")}>
+                {b}
+              </button>
+            ))}
+          </div>
+
           <div className="w-full sm:w-72 shrink-0">
             <select id="activeSemesterSelector" value={activeSem} onChange={(e) => setActiveSem(e.target.value)} className="w-full text-xs sm:text-sm font-bold px-3 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-900">
               <option value="term_1">📚 الفصل الدراسي الأول (خريف)</option>
