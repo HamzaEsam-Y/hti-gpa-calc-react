@@ -51,21 +51,46 @@
   function splitWords(root) {
     // html2canvas drops spaces inside Arabic text runs. Put each word in its own
     // inline-block so the gap comes from layout, not from the drawn text.
+    // Latin runs (English course names) are kept as ONE left-to-right block so
+    // the RTL layout does not reverse their word order. A trailing colon or
+    // comma on an Arabic word is its own block so it lands on the correct side.
+    var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/;
+    function mk(text, ltr) {
+      var sp = document.createElement("span");
+      sp.style.display = "inline-block";
+      if (ltr) {
+        sp.setAttribute("dir", "ltr");
+        sp.style.unicodeBidi = "isolate";
+        sp.style.direction = "ltr";
+      }
+      sp.textContent = text;
+      return sp;
+    }
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var nodes = [], n;
     while ((n = walker.nextNode())) {
-      if (/\s/.test(n.nodeValue.trim()) && n.parentNode && n.parentNode.nodeName !== "STYLE") nodes.push(n);
+      if (n.parentNode && n.parentNode.nodeName !== "STYLE" && n.nodeValue.trim() !== "") nodes.push(n);
     }
     nodes.forEach(function (node) {
-      var parts = node.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment();
-      parts.forEach(function (w) {
-        if (w === "") return;
-        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(" ")); return; }
-        var sp = document.createElement("span");
-        sp.style.display = "inline-block";
-        sp.textContent = w;
-        frag.appendChild(sp);
-      });
+      var parts = node.nodeValue.split(/\s+/).filter(function (w) { return w !== ""; });
+      if (parts.length === 1 && !/[:\u060C\u061B]$/.test(parts[0]) && !LAT.test(parts[0])) return;
+      var frag = document.createDocumentFragment(), i = 0;
+      function space() { frag.appendChild(document.createTextNode(" ")); }
+      while (i < parts.length) {
+        var w = parts[i];
+        if (LAT.test(w) && !AR.test(w)) {
+          var j = i, last = i;
+          while (j < parts.length && !AR.test(parts[j])) { if (LAT.test(parts[j])) last = j; j++; }
+          frag.appendChild(mk(parts.slice(i, last + 1).join(" "), true));
+          i = last + 1;
+        } else {
+          var m = /^(.*?)([:\u060C\u061B]+)$/.exec(w);
+          if (m && m[1]) { frag.appendChild(mk(m[1], false)); frag.appendChild(mk(m[2], false)); }
+          else frag.appendChild(mk(w, false));
+          i++;
+        }
+        if (i < parts.length) space();
+      }
       node.parentNode.replaceChild(frag, node);
     });
   }
