@@ -287,10 +287,10 @@ export default function Markup(props) {
               </button>
               {/* Backup & Restore Buttons */}
               <div className="hidden md:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
-                <button className="p-1.5 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 transition" title="تصدير نسخة احتياطية من درجاتك (JSON Backup)">
+                <button id="backupExportBtn" className="p-1.5 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 transition" title="تصدير نسخة احتياطية من درجاتك (JSON Backup)">
                   <i data-lucide="download" className="w-4 h-4" />
                 </button>
-                <button className="p-1.5 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 transition" title="استيراد نسخة احتياطية سابقة (Restore)">
+                <button id="backupRestoreBtn" className="p-1.5 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 transition" title="استيراد نسخة احتياطية سابقة (Restore)">
                   <i data-lucide="upload" className="w-4 h-4" />
                 </button>
                 <button className="p-1.5 rounded-lg text-slate-300 hover:text-rose-400 hover:bg-slate-700 transition" title="إعادة ضبط السجل والمصنع (Reset All)">

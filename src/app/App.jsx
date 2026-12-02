@@ -1,7 +1,9 @@
 import React, { useEffect, useCallback, useRef } from "react";
 import Markup from "./MarkupGenerated.jsx";
 import Calculator from "./Calculator.jsx";
-import { useStore } from "./store.js";
+import { useStore, defaultState } from "./store.js";
+import { ALL_BATCHES, emptyYears } from "../engine/config.js";
+import { exportBackup, restoreBackup } from "./backup.js";
 import { startArabicHours } from "./arabicHours.js";
 
 const TAB_ON = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition";
@@ -78,5 +80,33 @@ export default function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, [hist]);
   const toast = useCallback(showToast, []);
+  const applyRestored = useCallback((data) => {
+    update((prev) => {
+      const s = { ...defaultState(), ...data };
+      const years = emptyYears();
+      ALL_BATCHES.forEach((b) => { years[b] = { ...years[b], ...((data.allYearsCourses || {})[b] || {}) }; });
+      s.allYearsCourses = years;
+      s.summerTraining = { train1: false, train2: false, ...(data.summerTraining || {}) };
+      return s;
+    }, "استعادة نسخة احتياطية");
+  }, [update]);
+
+  useEffect(() => {
+    const expBtn = document.getElementById("backupExportBtn");
+    const resBtn = document.getElementById("backupRestoreBtn");
+    const inp = document.getElementById("backupFileInput");
+    const onExp = () => exportBackup(state, showToast);
+    const onRestore = (e) => restoreBackup(e, applyRestored, showToast);
+    const onResClick = () => inp && inp.click();
+    if (expBtn) expBtn.addEventListener("click", onExp);
+    if (resBtn) resBtn.addEventListener("click", onResClick);
+    if (inp) inp.addEventListener("change", onRestore);
+    return () => {
+      if (expBtn) expBtn.removeEventListener("click", onExp);
+      if (resBtn) resBtn.removeEventListener("click", onResClick);
+      if (inp) inp.removeEventListener("change", onRestore);
+    };
+  }, [state, applyRestored]);
+
   return <Markup calculator={<Calculator state={state} update={update} toast={toast} />} />;
 }
