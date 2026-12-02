@@ -88,5 +88,8 @@ export function useStore() {
     return entry.description;
   }, []);
 
-  return [state, update, { ...hist, undo, redo }];
+  // replace the whole state without an undo step (used when the cloud copy loads)
+  const load = useCallback((next) => { undoStack.current = []; redoStack.current = []; commit(next); }, []);
+
+  return [state, update, { ...hist, undo, redo, load }];
 }

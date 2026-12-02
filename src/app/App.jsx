@@ -8,7 +8,7 @@ import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
 import { openProfileModal, closeProfileModal, saveProfile, skipProfileSetup, resetEverything, toggleModalPriorSection, toggleModalPriorCount } from "./profile.js";
 import { exportTranscriptToPDF } from "./pdfExport.js";
-import { initAuth } from "./auth.js";
+import { initAuth, cloudSave } from "./auth.js";
 import { initTree, refreshTreeGraph } from "./tree.js";
 import { initSmartTools } from "./smartTools.js";
 import { startArabicHours } from "./arabicHours.js";
@@ -157,7 +157,25 @@ export default function App() {
   }, [update]);
 
   useEffect(() => initSmartTools(), []);
-  useEffect(() => initAuth(showToast), []);
+  const cloudRef = useRef({});
+  cloudRef.current.applyCloud = (data) => {
+    const s = { ...defaultState(), ...data };
+    const years = emptyYears();
+    ALL_BATCHES.forEach((b) => { years[b] = { ...years[b], ...((data.allYearsCourses || {})[b] || {}) }; });
+    s.allYearsCourses = years;
+    s.summerTraining = { train1: false, train2: false, ...(data.summerTraining || {}) };
+    hist.load(s);
+  };
+  useEffect(() => initAuth(showToast, {
+    getState: () => stateRef.current,
+    applyCloud: (d) => cloudRef.current.applyCloud(d),
+    afterLoad: (d) => {
+      if (!d || !d.name || !d.code) { openProfileModal({ ...stateRef.current, ...(d || {}) }); return; }
+      const st = stateRef.current;
+      if (st.batch !== "الفرقة الأولى" && !st.hasConfiguredPastCourses) setPastOpen(true);
+    },
+  }), []);
+  useEffect(() => { cloudSave(state); }, [state]);
   useEffect(() => initTree(() => stateRef.current), []);
   useEffect(() => { refreshTreeGraph(state); }, [state]);
 
