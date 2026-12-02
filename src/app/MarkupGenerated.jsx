@@ -433,7 +433,7 @@ export default function Markup(props) {
                   <input type="number" step="0.01" id="t1_TargetGpa" data-gpa-limit min={0} max={4} placeholder="مثال: 4.00" className="w-full text-sm font-semibold px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
                 </div>
               </div>
-              <button className="mt-4 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow transition">حساب المعدل الفصلي المطلوب</button>
+              <button id="t1Btn" className="mt-4 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow transition">حساب المعدل الفصلي المطلوب</button>
               <div id="t1_result" className="hidden mt-4 p-4 rounded-xl border text-sm font-medium" />
             </div>
             {/* Tool 2: Academic Probation Shield */}
@@ -461,7 +461,7 @@ export default function Markup(props) {
                   <input type="number" id="t2_Hnew" placeholder="مثال: 12" className="w-full text-sm font-semibold px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
                 </div>
               </div>
-              <button className="mt-4 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-lg shadow transition">فحص خط الأمان من الإنذار</button>
+              <button id="t2Btn" className="mt-4 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-lg shadow transition">فحص خط الأمان من الإنذار</button>
               <div id="t2_result" className="hidden mt-4 p-4 rounded-xl border text-sm font-medium" />
             </div>
             {/* Tool 3: Retake Simulator */}
@@ -535,7 +535,7 @@ export default function Markup(props) {
                   </select>
                 </div>
               </div>
-              <button className="mt-4 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg shadow transition">محاكاة أثر الإعادة على المعدل الجديد</button>
+              <button id="t3Btn" className="mt-4 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg shadow transition">محاكاة أثر الإعادة على المعدل الجديد</button>
               <div id="t3_result" className="hidden mt-4 p-4 rounded-xl border text-sm font-medium" />
             </div>
             {/* Tool 4: Best & Worst Case Planner */}
@@ -550,7 +550,7 @@ export default function Markup(props) {
                     <p className="text-xs text-slate-500">أدخل مقررات الفصل الحالي مع تحديد "التقدير الحلو" (المتفائل) و"التقدير الوحش" (المتعثر) لكل مادة.</p>
                   </div>
                 </div>
-                <button className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1">
+                <button id="t4AddBtn" className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1">
                   <i data-lucide="plus" className="w-3.5 h-3.5" /><span>إضافة مادة للسيناريو</span>
                 </button>
               </div>
@@ -578,7 +578,7 @@ export default function Markup(props) {
                   <input type="number" step="0.01" id="t4_OldGpa" data-gpa-limit min={0} max={4} placeholder="مثال: 2.20" className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border rounded-lg" />
                 </div>
                 <div className="flex items-end">
-                  <button className="w-full py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold rounded-lg shadow">حساب السيناريوهات</button>
+                  <button id="t4Btn" className="w-full py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold rounded-lg shadow">حساب السيناريوهات</button>
                 </div>
               </div>
               <div id="t4_result" className="hidden" />

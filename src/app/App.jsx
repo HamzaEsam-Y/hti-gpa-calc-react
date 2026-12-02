@@ -8,6 +8,7 @@ import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
 import { openProfileModal, closeProfileModal, saveProfile, skipProfileSetup, resetEverything, toggleModalPriorSection, toggleModalPriorCount } from "./profile.js";
 import { exportTranscriptToPDF } from "./pdfExport.js";
+import { initSmartTools } from "./smartTools.js";
 import { startArabicHours } from "./arabicHours.js";
 
 const TAB_ON = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition";
@@ -152,6 +153,8 @@ export default function App() {
       [warnYes, warnNo].forEach((el) => el && el.removeEventListener("change", toggleModalPriorCount));
     };
   }, [update]);
+
+  useEffect(() => initSmartTools(), []);
 
   useEffect(() => {
     const page = document.getElementById("transcriptPageBtn");
