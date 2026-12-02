@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useRef, useState } from "react";
 import Markup from "./MarkupGenerated.jsx";
 import Calculator from "./Calculator.jsx";
 import PastCourses from "./PastCourses.jsx";
+import Transcript from "./Transcript.jsx";
 import { useStore, defaultState } from "./store.js";
 import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
@@ -35,6 +36,7 @@ function switchTab(tab) {
 export default function App() {
   const [state, update, hist] = useStore();
   const [pastOpen, setPastOpen] = useState(false);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   useEffect(() => startArabicHours(), []);
   useEffect(() => {
     const h = (e) => {
@@ -150,10 +152,29 @@ export default function App() {
     };
   }, [update]);
 
+  useEffect(() => {
+    const page = document.getElementById("transcriptPageBtn");
+    const close = document.getElementById("transcriptCloseBtn");
+    const print = document.getElementById("transcriptPrintBtn");
+    const card = document.getElementById("transcriptCardBtn");
+    const onOpen = () => setTranscriptOpen(true);
+    const onClose = () => setTranscriptOpen(false);
+    const onPrint = () => window.print();
+    [page, card].forEach((el) => el && el.addEventListener("click", onOpen));
+    if (close) close.addEventListener("click", onClose);
+    if (print) print.addEventListener("click", onPrint);
+    return () => {
+      [page, card].forEach((el) => el && el.removeEventListener("click", onOpen));
+      if (close) close.removeEventListener("click", onClose);
+      if (print) print.removeEventListener("click", onPrint);
+    };
+  }, []);
+
   return (
     <>
-      <Markup calculator={<Calculator state={state} update={update} toast={toast} openPastCourses={() => setPastOpen(true)} />} />
+      <Markup calculator={<Calculator state={state} update={update} toast={toast} openPastCourses={() => setPastOpen(true)} openTranscript={() => setTranscriptOpen(true)} />} />
       <PastCourses state={state} update={update} toast={showToast} open={pastOpen} onClose={() => setPastOpen(false)} />
+      <Transcript state={state} update={update} toast={showToast} open={transcriptOpen} onClose={() => setTranscriptOpen(false)} />
     </>
   );
 }

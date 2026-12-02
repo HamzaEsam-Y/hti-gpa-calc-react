@@ -106,7 +106,7 @@ function CourseRow({ state, semId, idx, row, info, patchRow, deleteRow, toast })
   );
 }
 
-export default function Calculator({ state, update, toast, openPastCourses }) {
+export default function Calculator({ state, update, toast, openPastCourses, openTranscript }) {
   const [activeSem, setActiveSem] = useState("term_1");
   const [explain, setExplain] = useState(false);
   const view = state.currentViewYear;
@@ -163,6 +163,10 @@ export default function Calculator({ state, update, toast, openPastCourses }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <button id="transcriptCardBtn" onClick={() => openTranscript && openTranscript()} className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition">
+            <Icon name="file-text" className="w-4 h-4 text-emerald-400" />
+            <span>سجل المقررات والدرجات (Transcript)</span>
+          </button>
           <button id="progressionBtn" onClick={progress} className={"flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all transform active:scale-95" + (isFinal ? " hidden" : "")}>
             <Icon name="arrow-left-circle" className="w-4 h-4" />
             <span id="progressionBtnText">{`هل أنهيت العام الدراسي؟ الانتقال إلى ${nextBatch || ""}`}</span>

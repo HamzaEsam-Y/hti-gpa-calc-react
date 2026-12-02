@@ -132,11 +132,11 @@ export default function Markup(props) {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md transition transform active:scale-95">
+                <button id="transcriptPrintBtn" className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md transition transform active:scale-95">
                   <i data-lucide="printer" className="w-4 h-4" />
                   <span>طباعة / حفظ PDF</span>
                 </button>
-                <button className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition" title="إغلاق">
+                <button id="transcriptCloseBtn" className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition" title="إغلاق">
                   <i data-lucide="x" className="w-5 h-5" />
                 </button>
               </div>
@@ -280,7 +280,7 @@ export default function Markup(props) {
                 <i data-lucide="cloud-check" id="syncIcon" className="w-4 h-4 text-emerald-400" />
                 <span id="syncText">حفظ تلقائي سحابي ومحلي</span>
               </div>
-              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md border border-emerald-400/40" title="عرض السجل الأكاديمي الشامل لجميع السنوات">
+              <button id="transcriptPageBtn" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md border border-emerald-400/40" title="عرض السجل الأكاديمي الشامل لجميع السنوات">
                 <i data-lucide="file-text" className="w-4 h-4 text-emerald-200" />
                 <span className="hidden sm:inline">السجل الأكاديمي (Transcript)</span>
                 <span className="sm:hidden">السجل الأكاديمي</span>
