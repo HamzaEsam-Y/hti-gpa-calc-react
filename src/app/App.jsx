@@ -8,6 +8,7 @@ import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
 import { openProfileModal, closeProfileModal, saveProfile, skipProfileSetup, resetEverything, toggleModalPriorSection, toggleModalPriorCount } from "./profile.js";
 import { exportTranscriptToPDF } from "./pdfExport.js";
+import { initTree, refreshTreeGraph } from "./tree.js";
 import { initSmartTools } from "./smartTools.js";
 import { startArabicHours } from "./arabicHours.js";
 
@@ -155,6 +156,8 @@ export default function App() {
   }, [update]);
 
   useEffect(() => initSmartTools(), []);
+  useEffect(() => initTree(() => stateRef.current), []);
+  useEffect(() => { refreshTreeGraph(state); }, [state]);
 
   useEffect(() => {
     const page = document.getElementById("transcriptPageBtn");

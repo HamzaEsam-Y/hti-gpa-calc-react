@@ -539,6 +539,7 @@ export function initSmartTools() {
   on("t4AddBtn", addBestWorstCourseRow); on("t4Btn", calculateBestWorstTool);
   const tbody = document.getElementById("bestWorstCoursesTable");
   if (!tbody) return () => {};
+  if (tbody.children.length === 0) { addBestWorstCourseRow(); addBestWorstCourseRow(); }
   const clk = (e) => { const b = e.target.closest && e.target.closest("[data-bw-remove]"); if (b) { const r = document.getElementById(b.getAttribute("data-bw-remove")); if (r) r.remove(); } };
   const inp = (e) => { const tr = e.target.closest && e.target.closest("tr"); if (tr) setTimeout(() => lockRow(tr), 0); };
   const chg = (e) => { const tr = e.target.closest && e.target.closest("tr"); if (tr) lockRow(tr); };
