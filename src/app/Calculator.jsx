@@ -127,6 +127,23 @@ export default function Calculator({ state, update, toast }) {
   const sb = state.batch;
   const nextBatch = ALL_BATCHES[ALL_BATCHES.indexOf(sb) + 1];
   const showPrev = sb !== "الفرقة الأولى";
+  const isFinal = sb === "الفرقة الرابعة";
+  const prevPoints = (parseFloat(state.prevHours) || 0) * (parseFloat(state.prevGpa) || 0);
+  const progress = () => {
+    if (!nextBatch) return;
+    const msg = `هل أنت متأكد من إنهاء مقررات ${sb} والانتقال إلى ${nextBatch}؟\n\n✓ سيتم حفظ مقررات ودرجات ${sb} في سجلك الأكاديمي الشامل.\n✓ ستفتح فصول ${nextBatch} خالية تماماً لتتمكن من إضافة موادك الجديدة.\n✓ يمكنك استعراض مقررات أي سنة سابقة أو تعديلها في أي وقت.`;
+    if (!window.confirm(msg)) return;
+    const earned = r.earnedHours, cg = r.cgpa;
+    update((s) => {
+      s.batch = nextBatch;
+      s.currentViewYear = nextBatch;
+      s.prevHours = earned > 0 ? String(earned) : "";
+      s.prevGpa = earned > 0 ? String(+(Math.round(cg * 100) / 100).toFixed(4)) : "";
+      if (earned > 0 && cg < 2) { s.hasPriorWarnings = true; if (!s.priorWarningsCount) s.priorWarningsCount = "1"; }
+      return s;
+    });
+    if (props.toast) props.toast(`مبروك الانتقال إلى ${nextBatch}! 🎉 فصولك جاهزة الآن وموادك السابقة محفوظة بالسجل.`);
+  };
   return (
     <div id="calculator-section" className="space-y-6">
       <div className="hidden">
@@ -139,12 +156,35 @@ export default function Calculator({ state, update, toast }) {
           <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold"><Icon name="milestone" className="w-5 h-5" /></div>
           <div>
             <span className="text-[11px] text-slate-400 font-bold block">المرحلة الأكاديمية الحالية:</span>
-            <span id="progressionSubtext" className="text-sm font-black text-slate-800">أنت الآن في مرحلة: <strong className="text-emerald-800">{sb}</strong></span>
+            {isFinal
+              ? <span id="progressionSubtext" className="text-sm font-black text-slate-800">أنت الآن في مرحلة: <strong className="text-teal-800 font-black">الفرقة الرابعة (مرحلة التخرج) 🎓</strong></span>
+              : <span id="progressionSubtext" className="text-sm font-black text-slate-800">أنت الآن في مرحلة: <strong className="text-emerald-800">{sb}</strong></span>}
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <button id="progressionBtn" onClick={progress} className={"flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all transform active:scale-95" + (isFinal ? " hidden" : "")}>
+            <Icon name="arrow-left-circle" className="w-4 h-4" />
+            <span id="progressionBtnText">{`هل أنهيت العام الدراسي؟ الانتقال إلى ${nextBatch || ""}`}</span>
+          </button>
         </div>
       </div>
 
       <div id="prevRecordContainer" className={"bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80" + (showPrev ? "" : " hidden")}>
+        <div className="bg-gradient-to-r from-amber-50/90 via-emerald-50/50 to-slate-50 rounded-xl p-4 border border-amber-200 shadow-inner">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow"><Icon name="history" className="w-4 h-4" /></div>
+              <div>
+                <h4 className="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                  <span>رصيد الساعات والمعدل التراكمي السابق (Pre-Accumulated Record)</span>
+                  <span id="batchPromptBadge" className="text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">{sb}</span>
+                </h4>
+                <p className="text-xs text-slate-600 mt-0.5">💡 يبدأ بصفر عند دخولك لأول مرة، وإذا أدخلت أي بيانات سيقوم بحسابها وتسجيلها في معدلك التراكمي.</p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">إجمالي الساعات المكتسبة السابقة (H_old):</label>
@@ -156,21 +196,45 @@ export default function Calculator({ state, update, toast }) {
               <input type="number" id="prevGpaInput" data-gpa-limit min="0" max="4" step="0.01" placeholder="0.00" value={state.prevGpa}
                 onChange={(e) => update((s) => { s.prevGpa = Number(e.target.value) > 4 ? "4" : e.target.value; return s; })} className="w-full text-sm font-bold px-3 py-2 bg-white border border-amber-300 rounded-lg" />
             </div>
+            <div className="flex items-center justify-between sm:col-span-2 lg:col-span-1 bg-white/90 p-3 rounded-lg border border-slate-200">
+              <div>
+                <span className="block text-[11px] font-bold text-slate-500">إجمالي النقاط السابقة المحسوبة:</span>
+                <span id="prevPointsDisplay" className="text-base font-black text-slate-800">{prevPoints.toFixed(2)}</span>
+              </div>
+              <div className="text-left">
+                <span id="prevGpaStatusPill" className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">جاهز للحساب</span>
+              </div>
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-              <input type="radio" name="priorWarnRadio" id="priorWarnRadioNo" checked={!state.hasPriorWarnings} onChange={() => update((s) => { s.hasPriorWarnings = false; return s; })} /> <span>لا، لم أحصل على إنذار</span>
-            </label>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-rose-700 cursor-pointer">
-              <input type="radio" name="priorWarnRadio" id="priorWarnRadioYes" checked={!!state.hasPriorWarnings} onChange={() => update((s) => { s.hasPriorWarnings = true; return s; })} /> <span>نعم، حصلت على إنذار</span>
-            </label>
-            {state.hasPriorWarnings && (
-              <select id="priorWarningsCountSelect" value={String(state.priorWarningsCount)} onChange={(e) => update((s) => { s.priorWarningsCount = parseInt(e.target.value); return s; })} className="text-xs font-black px-2 py-1 bg-white border border-rose-300 rounded-md text-rose-900">
-                <option value="1">إنذار واحد (1)</option><option value="2">إنذاران متتاليان (2)</option><option value="3">3 إنذارات متتالية (وضع حرج!)</option>
-              </select>
-            )}
+
+          <div className="mt-4 pt-3.5 border-t border-amber-200/80 bg-white/90 p-3.5 rounded-xl border border-amber-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm shrink-0"><Icon name="shield-alert" className="w-4 h-4" /></div>
+              <div>
+                <h5 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                  <span>الإنذارات الأكاديمية السابقة:</span>
+                  <span className="text-[10px] bg-rose-100 text-rose-800 px-2 py-0.2 rounded-full font-bold">المادة (21)</span>
+                </h5>
+                <p className="text-[11px] text-slate-600 mt-0.5">هل سبق لك الحصول على أي إنذار أكاديمي في سنوات وفصول سابقة (معدل أقل من 2.00)؟</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="radio" name="priorWarnRadio" id="priorWarnRadioNo" checked={!state.hasPriorWarnings} onChange={() => update((s) => { s.hasPriorWarnings = false; return s; })} /> <span>لا، لم أحصل على إنذار</span>
+              </label>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-rose-700 cursor-pointer">
+                <input type="radio" name="priorWarnRadio" id="priorWarnRadioYes" checked={!!state.hasPriorWarnings} onChange={() => update((s) => { s.hasPriorWarnings = true; return s; })} /> <span>نعم، حصلت على إنذار</span>
+              </label>
+              <div id="priorWarnSelectWrapper" className={"flex items-center gap-2 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200" + (state.hasPriorWarnings ? "" : " hidden")}>
+                <span className="text-xs font-bold text-rose-900">عدد الإنذارات السابقة:</span>
+                <select id="priorWarningsCountSelect" value={String(state.priorWarningsCount)} onChange={(e) => update((s) => { s.priorWarningsCount = parseInt(e.target.value); return s; })} className="text-xs font-black px-2 py-1 bg-white border border-rose-300 rounded-md text-rose-900">
+                  <option value="1">إنذار واحد (1)</option><option value="2">إنذاران متتاليان (2)</option><option value="3">3 إنذارات متتالية (وضع حرج!)</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
