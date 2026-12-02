@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة المعدل التراكمي - المعهد العالي للتكنولوجيا (React)</title>
+  <script>
+    tailwind = { config: { theme: { extend: { fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] } } } } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+
+    .autocomplete-items {
+      position: absolute;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      z-index: 999;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 280px;
+      overflow-y: auto;
+      border-radius: 0 0 0.75rem 0.75rem;
+      background: white;
+      box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #f1f5f9;
+      transition: all 0.12s ease;
+    }
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+    .autocomplete-item:hover, .autocomplete-active {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+    @keyframes savePulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.8; }
+    }
+    .saving-indicator {
+      animation: savePulse 1.5s infinite;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #transcript-modal, #transcript-modal * {
+        visibility: visible !important;
+      }
+      #transcript-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: white !important;
+        padding: 0 !important;
+        z-index: 99999 !important;
+      }
+      #transcript-modal > div {
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+      }
+      #transcriptContentBody {
+        overflow: visible !important;
+      }
+      button, .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+  <div id="root" class="contents"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
