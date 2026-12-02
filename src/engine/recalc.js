@@ -22,6 +22,12 @@ export function maxAllowedCredits(cgpa, semId, completedHours = 0) {
   return { max: 12 };
 }
 
+// catalog credits are locked for catalog courses (same as the fixed site's row lock)
+export const lockCredits = (c) => {
+  const code = extractCourseCode(c.searchVal || "");
+  const cat = code ? COURSE_CATALOG.find((x) => !x.isCustom && x.code.toUpperCase() === code.toUpperCase()) : null;
+  return cat && cat.credits ? Number(cat.credits) : parseInt(c.credits) || 3;
+};
 const catOf = (code) => (code ? COURSE_CATALOG.find((x) => x.code.toUpperCase() === code.toUpperCase()) : null);
 const gp = (g) => (GRADE_POINTS[g] !== undefined ? GRADE_POINTS[g] : 0);
 
@@ -32,12 +38,6 @@ export function computeAll(state) {
   const batchIdxNow = Math.max(-1, ALL_BATCHES.indexOf(studentBatch));
   const curIdx = batchIdxNow < 0 ? 0 : batchIdxNow;
 
-  // viewed year rows: only non-empty rows, catalog credits locked
-  const lockCredits = (c) => {
-    const code = extractCourseCode(c.searchVal || "");
-    const cat = code ? COURSE_CATALOG.find((x) => !x.isCustom && x.code.toUpperCase() === code.toUpperCase()) : null;
-    return cat && cat.credits ? Number(cat.credits) : parseInt(c.credits) || 3;
-  };
 
   // 1. semesters of viewed year
   const semesters = {};
@@ -214,7 +214,7 @@ export function computeAll(state) {
     semesters, cgpa, cgpaDisplay: displayGpa(cgpa), attemptedHours: att, points: tp, earnedHours: earned,
     graduation: {
       counted, remaining: Math.max(0, 134 - counted), percent: Math.min(100, Math.max(0, (counted / 134) * 100)),
-      compulsory: cComp, elective: cElec, project: cProj, electiveEarned: elec,
+      compulsory: cComp, elective: cElec, project: cProj, electiveEarned: elec, projectEarned: proj,
     },
     retakeAnchorNotes,
   };
