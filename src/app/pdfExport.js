@@ -49,12 +49,17 @@
   }
 
   function splitWords(root) {
-    // html2canvas drops spaces inside Arabic text runs. Put each word in its own
-    // inline-block so the gap comes from layout, not from the drawn text.
-    // Latin runs (English course names) are kept as ONE left-to-right block so
-    // the RTL layout does not reverse their word order. A trailing colon or
-    // comma on an Arabic word is its own block so it lands on the correct side.
-    var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/;
+    // html2canvas draws each word on its own, so every word gets its own
+    // direction resolution. Put each word in its own inline-block so Arabic word
+    // gaps come from layout, not from the drawn text.
+    // - Latin runs (English course names) stay ONE left-to-right block so the
+    //   RTL layout does not reverse their word order.
+    // - A parenthesised group stays ONE block too: parentheses are neutral
+    //   characters, and drawing "(" and ")" as separate blocks put them on the
+    //   wrong sides (the flipped brackets in the PDF). Inside an Arabic group the
+    //   spaces are non-breaking so the group is drawn as a single run.
+    // - A trailing colon/comma is its own block so it lands on the correct side.
+    var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/, TAIL = /[:\u060C\u061B]+$/;
     function mk(text, ltr) {
       var sp = document.createElement("span");
       sp.style.display = "inline-block";
@@ -73,16 +78,43 @@
     }
     nodes.forEach(function (node) {
       var parts = node.nodeValue.split(/\s+/).filter(function (w) { return w !== ""; });
-      if (parts.length === 1 && !/[:\u060C\u061B]$/.test(parts[0]) && !LAT.test(parts[0])) return;
+      if (parts.length === 1 && parts[0].charAt(0) !== "(" && !TAIL.test(parts[0]) && !LAT.test(parts[0])) return;
       var frag = document.createDocumentFragment(), i = 0;
       function space() { frag.appendChild(document.createTextNode(" ")); }
       while (i < parts.length) {
         var w = parts[i];
+        // parenthesised group, e.g. "(45 مقررات)", "(SGPA):", "(Communication Skills)"
+        if (w.charAt(0) === "(") {
+          var j = i;
+          while (j < parts.length && !/\)[:\u060C\u061B]*$/.test(parts[j])) j++;
+          if (j < parts.length) {
+            var mEnd = /^(.*\))([:\u060C\u061B]+)$/.exec(parts[j]);
+            var groupWords = parts.slice(i, j);
+            groupWords.push(mEnd ? mEnd[1] : parts[j]);
+            var tail = mEnd ? mEnd[2] : "";
+            var hasArabic = groupWords.some(function (p) { return AR.test(p); });
+            var g = document.createElement("span");
+            g.style.display = "inline-block";
+            g.style.unicodeBidi = "isolate";
+            if (hasArabic) {
+              g.textContent = groupWords.join("\u00A0");
+            } else {
+              g.setAttribute("dir", "ltr");
+              g.style.direction = "ltr";
+              g.textContent = groupWords.join(" ");
+            }
+            frag.appendChild(g);
+            if (tail) frag.appendChild(mk(tail, false));
+            i = j + 1;
+            if (i < parts.length) space();
+            continue;
+          }
+        }
         if (LAT.test(w) && !AR.test(w)) {
-          var j = i, last = i;
-          while (j < parts.length && !AR.test(parts[j])) { if (LAT.test(parts[j])) last = j; j++; }
-          frag.appendChild(mk(parts.slice(i, last + 1).join(" "), true));
-          i = last + 1;
+          var j2 = i, last2 = i;
+          while (j2 < parts.length && !AR.test(parts[j2])) { if (LAT.test(parts[j2])) last2 = j2; j2++; }
+          frag.appendChild(mk(parts.slice(i, last2 + 1).join(" "), true));
+          i = last2 + 1;
         } else {
           var m = /^(.*?)([:\u060C\u061B]+)$/.exec(w);
           if (m && m[1]) { frag.appendChild(mk(m[1], false)); frag.appendChild(mk(m[2], false)); }
