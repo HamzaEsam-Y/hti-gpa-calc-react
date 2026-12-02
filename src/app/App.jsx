@@ -4,6 +4,7 @@ import Calculator from "./Calculator.jsx";
 import { useStore, defaultState } from "./store.js";
 import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
+import { openProfileModal, closeProfileModal, saveProfile, skipProfileSetup, resetEverything, toggleModalPriorSection, toggleModalPriorCount } from "./profile.js";
 import { startArabicHours } from "./arabicHours.js";
 
 const TAB_ON = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition";
@@ -80,6 +81,8 @@ export default function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, [hist]);
   const toast = useCallback(showToast, []);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const applyRestored = useCallback((data) => {
     update((prev) => {
       const s = { ...defaultState(), ...data };
@@ -107,6 +110,37 @@ export default function App() {
       if (inp) inp.removeEventListener("change", onRestore);
     };
   }, [state, applyRestored]);
+
+  useEffect(() => {
+    const edit = document.getElementById("profileEditBtn");
+    const form = document.getElementById("profileForm");
+    const quick = document.getElementById("profileQuickBtn");
+    const reset = document.getElementById("profileResetBtn");
+    const close = document.getElementById("closeProfileModalBtn");
+    const batchSel = document.getElementById("modalStudentBatch");
+    const warnYes = document.getElementById("modalPriorWarnYes");
+    const warnNo = document.getElementById("modalPriorWarnNo");
+    const onOpen = () => openProfileModal(stateRef.current);
+    const onSubmit = (e) => saveProfile(e, stateRef.current, update, showToast);
+    const onQuick = () => skipProfileSetup(showToast);
+    const onReset = () => resetEverything(update, showToast);
+    if (edit) edit.addEventListener("click", onOpen);
+    if (form) form.addEventListener("submit", onSubmit);
+    if (quick) quick.addEventListener("click", onQuick);
+    if (reset) reset.addEventListener("click", onReset);
+    if (close) close.addEventListener("click", closeProfileModal);
+    if (batchSel) batchSel.addEventListener("change", toggleModalPriorSection);
+    [warnYes, warnNo].forEach((el) => el && el.addEventListener("change", toggleModalPriorCount));
+    return () => {
+      if (edit) edit.removeEventListener("click", onOpen);
+      if (form) form.removeEventListener("submit", onSubmit);
+      if (quick) quick.removeEventListener("click", onQuick);
+      if (reset) reset.removeEventListener("click", onReset);
+      if (close) close.removeEventListener("click", closeProfileModal);
+      if (batchSel) batchSel.removeEventListener("change", toggleModalPriorSection);
+      [warnYes, warnNo].forEach((el) => el && el.removeEventListener("change", toggleModalPriorCount));
+    };
+  }, [update]);
 
   return <Markup calculator={<Calculator state={state} update={update} toast={toast} />} />;
 }

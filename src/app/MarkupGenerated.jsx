@@ -39,7 +39,7 @@ export default function Markup(props) {
                 <p className="text-xs text-slate-500">سجل بياناتك الجامعية مرة واحدة ويمكنك تعديلها لاحقاً بسهولة</p>
               </div>
             </div>
-            <form noValidate className="space-y-4">
+            <form id="profileForm" noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">اسم الطالب رباعي: <span className="text-rose-500 text-[10px] font-normal">(حروف فقط)</span></label>
                 <input type="text" id="modalStudentName" required placeholder="أدخل اسمك كما في الكارنيه..." className="w-full text-sm font-semibold px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
@@ -99,12 +99,12 @@ export default function Markup(props) {
                   إلغاء
                 </button>
               </div>
-              <button type="button" className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 text-slate-600 font-bold py-2.5 px-4 rounded-xl border border-dashed border-slate-300 transition text-xs">
+              <button id="profileQuickBtn" type="button" className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 text-slate-600 font-bold py-2.5 px-4 rounded-xl border border-dashed border-slate-300 transition text-xs">
                 <i data-lucide="zap" className="w-4 h-4" />
                 <span>المتابعة بدون بيانات (حساب سريع) ⚡</span>
               </button>
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <button type="button" className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5 border border-rose-200">
+                <button id="profileResetBtn" type="button" className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5 border border-rose-200">
                   <i data-lucide="trash-2" className="w-4 h-4" />
                   <span>إعادة ضبط المصنع (حذف جميع البيانات والبدء من جديد)</span>
                 </button>
@@ -314,7 +314,7 @@ export default function Markup(props) {
                     <span id="userName" className="block text-xs font-bold text-white leading-tight">طالب</span>
                     <span className="block text-[10px] text-emerald-300 font-mono leading-none">بياناتك محفوظة سحابياً ☁️</span>
                   </div>
-                  <button className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
+                  <button id="profileEditBtn" className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
                     <i data-lucide="user-cog" className="w-4 h-4" />
                   </button>
                   <button className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition" title="تسجيل الخروج">
