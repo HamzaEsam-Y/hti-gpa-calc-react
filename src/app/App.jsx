@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useRef } from "react";
 import Markup from "./MarkupGenerated.jsx";
 import Calculator from "./Calculator.jsx";
 import { useStore } from "./store.js";
@@ -29,17 +29,54 @@ function switchTab(tab) {
 }
 
 export default function App() {
-  const [state, update] = useStore();
+  const [state, update, hist] = useStore();
   useEffect(() => startArabicHours(), []);
   useEffect(() => {
     const h = (e) => {
       const b = e.target.closest && e.target.closest("[id^=tab-btn-]");
       if (b) switchTab(b.id.replace("tab-btn-", ""));
+      const t = e.target.closest && e.target.closest("#globalUndoBtn,#globalRedoBtn");
+      if (t) {
+        const d = t.id === "globalUndoBtn" ? hist.undo() : hist.redo();
+        if (d) showToast(t.id === "globalUndoBtn" ? `↩️ تم التراجع عن: ${d}` : `↪️ تمت إعادة: ${d}`);
+      }
     };
     document.addEventListener("click", h);
     // the login gate belongs to the later auth step; keep it out of the way in this preview
     return () => document.removeEventListener("click", h);
-  }, []);
+  }, [hist]);
+
+  const histInit = useRef(false);
+  useEffect(() => {
+    if (!histInit.current) { histInit.current = true; return; }
+    const u = document.getElementById("globalUndoBtn");
+    const r = document.getElementById("globalRedoBtn");
+    [[u, hist.canUndo], [r, hist.canRedo]].forEach(([btn, can]) => {
+      if (!btn) return;
+      btn.disabled = !can;
+      btn.classList.toggle("opacity-50", !can);
+      btn.classList.toggle("cursor-not-allowed", !can);
+    });
+  }, [hist.canUndo, hist.canRedo]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      const k = (e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        const d = hist.undo();
+        if (d) showToast(`↩️ تم التراجع عن: ${d}`);
+      } else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) {
+        e.preventDefault();
+        const d = hist.redo();
+        if (d) showToast(`↪️ تمت إعادة: ${d}`);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [hist]);
   const toast = useCallback(showToast, []);
   return <Markup calculator={<Calculator state={state} update={update} toast={toast} />} />;
 }

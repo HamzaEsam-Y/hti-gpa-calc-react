@@ -118,9 +118,9 @@ export default function Calculator({ state, update, toast }) {
   const alerts = useMemo(() => Object.fromEntries(SEMESTER_CONFIGS.map((s) => [s.id, semesterRowAlerts(state, s.id)])), [state]);
 
   const patchRow = (sem) => (i, patch) => update((s) => { Object.assign(s.allYearsCourses[view][sem][i], patch); return s; });
-  const addRow = (sem) => update((s) => { s.allYearsCourses[view][sem].push({ searchVal: "", credits: 3, grade: "A", isRetake: false }); return s; });
-  const deleteRow = (sem) => (i) => update((s) => { s.allYearsCourses[view][sem].splice(i, 1); return s; });
-  const clearSem = (sem) => update((s) => { s.allYearsCourses[view][sem] = []; return s; });
+  const addRow = (sem) => update((s) => { s.allYearsCourses[view][sem].push({ searchVal: "", credits: 3, grade: "A", isRetake: false }); return s; }, "إضافة مقرر");
+  const deleteRow = (sem) => (i) => update((s) => { s.allYearsCourses[view][sem].splice(i, 1); return s; }, "حذف مقرر");
+  const clearSem = (sem) => update((s) => { s.allYearsCourses[view][sem] = []; return s; }, "تفريغ الفصل");
   const g = P.grad, w = P.warnings, sm = P.summer;
   const setTrain = (n, v) => update((s) => { s.summerTraining["train" + n] = v; if (n === 1 && !v) s.summerTraining.train2 = false; return s; });
 
