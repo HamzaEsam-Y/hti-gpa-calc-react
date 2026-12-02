@@ -122,7 +122,12 @@ export default function Calculator({ state, update, toast, openPastCourses, open
   const deleteRow = (sem) => (i) => update((s) => { s.allYearsCourses[view][sem].splice(i, 1); return s; }, "حذف مقرر");
   const clearSem = (sem) => update((s) => { s.allYearsCourses[view][sem] = []; return s; }, "تفريغ الفصل");
   const g = P.grad, w = P.warnings, sm = P.summer;
-  const setTrain = (n, v) => update((s) => { s.summerTraining["train" + n] = v; if (n === 1 && !v) s.summerTraining.train2 = false; return s; });
+  const setTrain = (n, v) => {
+    const earned = parseInt(document.getElementById("gradEarnedHours")?.innerText) || 0;
+    if (v && earned < 30) toast(`⚠️ تنبيه اللائحة (المادة 22): يشترط للتسجيل في التدريب الصيفي ${n} إنهاء 30 ساعة معتمدة أولاً.`, true);
+    setTrainState(n, v);
+  };
+  const setTrainState = (n, v) => update((s) => { s.summerTraining["train" + n] = v; if (n === 1 && !v) s.summerTraining.train2 = false; return s; });
 
   const sb = state.batch;
   const nextBatch = ALL_BATCHES[ALL_BATCHES.indexOf(sb) + 1];

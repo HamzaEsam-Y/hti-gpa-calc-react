@@ -13,7 +13,7 @@ export default function Markup(props) {
             <h2 className="text-2xl font-black text-slate-900 mb-1">بوابة HTI الأكاديمية</h2>
             <p className="text-xs font-bold text-emerald-600 mb-2">قسم علوم الحاسب - لائحة 134 ساعة</p>
             <p className="text-slate-600 text-xs leading-relaxed mb-6">تسجيل الدخول بحساب Google مطلوب للوصول إلى حاسبة المعدل التراكمي وتفعيل المزامنة السحابية لدرجاتك ☁️</p>
-            <button className="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all duration-200 transform active:scale-98">
+            <button id="loginOverlayBtn" className="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all duration-200 transform active:scale-98">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -314,7 +314,7 @@ export default function Markup(props) {
                     <span id="userName" className="block text-xs font-bold text-white leading-tight">طالب</span>
                     <span className="block text-[10px] text-emerald-300 font-mono leading-none">بياناتك محفوظة سحابياً ☁️</span>
                   </div>
-                  <button id="profileEditBtn" className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
+                  <button id="signOutBtn" id="profileEditBtn" className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
                     <i data-lucide="user-cog" className="w-4 h-4" />
                   </button>
                   <button className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition" title="تسجيل الخروج">
