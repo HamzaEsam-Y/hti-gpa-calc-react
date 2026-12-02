@@ -185,6 +185,10 @@ export default function Calculator({ state, update, toast }) {
             </div>
           </div>
 
+            <button id="pastCoursesBtn" type="button" onClick={() => props.openPastCourses && props.openPastCourses()} className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs rounded-xl shadow-sm transition shrink-0">
+              <Icon name="check-square" className="w-4 h-4 text-emerald-200" />
+              <span>تحديد / تعديل المقررات السابقة المجتازة 📋</span>
+            </button>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">إجمالي الساعات المكتسبة السابقة (H_old):</label>

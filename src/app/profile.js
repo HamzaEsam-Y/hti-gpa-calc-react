@@ -62,7 +62,7 @@ export function saveProfile(e, state, update, toast) {
     const firstBad = ["modalStudentName", "modalStudentCode", "modalAcademicYear"].map($).find((el) => el && el.classList.contains("border-rose-400"));
     if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); firstBad.focus(); }
     toast("يرجى تصحيح الأخطاء في البيانات المُدخلة أولاً ⚠️ (الاسم والكود والعام الجامعي مطلوبة)", true);
-    return;
+    return null;
   }
 
   const oldBatch = state.batch;
@@ -84,6 +84,7 @@ export function saveProfile(e, state, update, toast) {
 
   closeProfileModal();
   toast("تم حفظ وتحديث بيانات الملف الشخصي بنجاح! 🎉");
+  return batch;
 }
 
 export function skipProfileSetup(toast) {

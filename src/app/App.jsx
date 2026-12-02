@@ -1,6 +1,7 @@
-import React, { useEffect, useCallback, useRef } from "react";
+import React, { useEffect, useCallback, useRef, useState } from "react";
 import Markup from "./MarkupGenerated.jsx";
 import Calculator from "./Calculator.jsx";
+import PastCourses from "./PastCourses.jsx";
 import { useStore, defaultState } from "./store.js";
 import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
@@ -33,6 +34,7 @@ function switchTab(tab) {
 
 export default function App() {
   const [state, update, hist] = useStore();
+  const [pastOpen, setPastOpen] = useState(false);
   useEffect(() => startArabicHours(), []);
   useEffect(() => {
     const h = (e) => {
@@ -121,7 +123,13 @@ export default function App() {
     const warnYes = document.getElementById("modalPriorWarnYes");
     const warnNo = document.getElementById("modalPriorWarnNo");
     const onOpen = () => openProfileModal(stateRef.current);
-    const onSubmit = (e) => saveProfile(e, stateRef.current, update, showToast);
+    const onSubmit = (e) => {
+      const savedBatch = saveProfile(e, stateRef.current, update, showToast);
+      if (savedBatch && savedBatch !== "الفرقة الأولى" && !stateRef.current.hasConfiguredPastCourses) {
+        showToast("📋 يرجى تحديد المقررات السابقة التي اجتزتها قبل المتابعة", true);
+        setPastOpen(true);
+      }
+    };
     const onQuick = () => skipProfileSetup(showToast);
     const onReset = () => resetEverything(update, showToast);
     if (edit) edit.addEventListener("click", onOpen);
@@ -142,5 +150,10 @@ export default function App() {
     };
   }, [update]);
 
-  return <Markup calculator={<Calculator state={state} update={update} toast={toast} />} />;
+  return (
+    <>
+      <Markup calculator={<Calculator state={state} update={update} toast={toast} openPastCourses={() => setPastOpen(true)} />} />
+      <PastCourses state={state} update={update} toast={showToast} open={pastOpen} onClose={() => setPastOpen(false)} />
+    </>
+  );
 }

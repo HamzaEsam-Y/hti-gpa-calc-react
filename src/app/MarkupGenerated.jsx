@@ -200,11 +200,11 @@ export default function Markup(props) {
               {/* Quick actions and counters */}
               <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs">
                 <div className="flex items-center gap-2">
-                  <button type="button" className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow-xs flex items-center gap-1.5">
+                  <button id="pastSelectAllBtn" type="button" className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow-xs flex items-center gap-1.5">
                     <i data-lucide="check" className="w-3.5 h-3.5" />
                     <span>تحديد كل المقررات (اجتزت الكل بنجاح ✓)</span>
                   </button>
-                  <button type="button" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">
+                  <button id="pastClearAllBtn" type="button" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">
                     إلغاء تحديد الكل ✕
                   </button>
                 </div>
@@ -239,7 +239,7 @@ export default function Markup(props) {
                     <span id="pastCoursesSearchCustomName" className="font-bold text-emerald-800 text-xs" />
                   </div>
                 </div>
-                <button type="button" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition shadow-xs shrink-0 flex items-center gap-1">
+                <button id="pastCustomAddBtn" type="button" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition shadow-xs shrink-0 flex items-center gap-1">
                   <span>+ إضافة كمادة سابقة مجتازة</span>
                 </button>
               </div>
@@ -253,7 +253,7 @@ export default function Markup(props) {
               <div className="text-xs text-slate-500 text-center sm:text-right">
                 💡 يمكنك دائماً تعديل أي مقرر أو تقديره لاحقاً من سجل المقررات الأكاديمي.
               </div>
-              <button type="button" className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/20 transition-all transform active:scale-95">
+              <button id="pastSaveBtn" type="button" className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/20 transition-all transform active:scale-95">
                 <i data-lucide="check-circle" className="w-4 h-4" />
                 <span>تأكيد وحفظ المقررات المجتازة والانتقال لدراستك</span>
               </button>
