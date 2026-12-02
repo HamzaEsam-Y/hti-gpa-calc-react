@@ -23,6 +23,7 @@ const keyOf = (state) => { const p = payload(state); delete p.updatedAt; return 
 export function cloudSave(state) {
   if (!cloud.ready || !cloud.user || !cloud.db) return;
   const k = keyOf(state);
+  if (cloud.skipNext) { cloud.skipNext = false; cloud.lastKey = k; return; }
   if (k === cloud.lastKey) return;
   clearTimeout(cloud.timer);
   cloud.timer = setTimeout(() => {
@@ -40,6 +41,7 @@ async function cloudLoad(user) {
       const data = doc.data();
       cloud.hooks.applyCloud(data);
       cloud.lastKey = "";
+      cloud.skipNext = true;
       cloud.ready = true;
       cloud.hooks.afterLoad(data);
     } else {
