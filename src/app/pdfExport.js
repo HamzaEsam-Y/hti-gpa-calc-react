@@ -71,6 +71,10 @@
       sp.textContent = text;
       return sp;
     }
+    // React renders "({n} مقررات)" as three adjacent text nodes ("(", "45",
+    // " مقررات)"), so the group would never be seen as one run. Merge
+    // adjacent text nodes first, otherwise its parentheses stay split apart.
+    root.normalize();
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var nodes = [], n;
     while ((n = walker.nextNode())) {
