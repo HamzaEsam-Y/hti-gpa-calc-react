@@ -7,6 +7,7 @@ import { useStore, defaultState } from "./store.js";
 import { ALL_BATCHES, emptyYears } from "../engine/config.js";
 import { exportBackup, restoreBackup } from "./backup.js";
 import { openProfileModal, closeProfileModal, saveProfile, skipProfileSetup, resetEverything, toggleModalPriorSection, toggleModalPriorCount } from "./profile.js";
+import { exportTranscriptToPDF } from "./pdfExport.js";
 import { startArabicHours } from "./arabicHours.js";
 
 const TAB_ON = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition";
@@ -159,7 +160,7 @@ export default function App() {
     const card = document.getElementById("transcriptCardBtn");
     const onOpen = () => setTranscriptOpen(true);
     const onClose = () => setTranscriptOpen(false);
-    const onPrint = () => window.print();
+    const onPrint = () => exportTranscriptToPDF(showToast, stateRef.current.currentViewYear);
     [page, card].forEach((el) => el && el.addEventListener("click", onOpen));
     if (close) close.addEventListener("click", onClose);
     if (print) print.addEventListener("click", onPrint);
