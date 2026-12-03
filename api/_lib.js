@@ -4,12 +4,15 @@ import crypto from "node:crypto";
 const COOKIE = "gpa_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
 const secret = () => process.env.SESSION_SECRET || "";
+// Preview and production share one database, so keys are namespaced by deployment environment
+// and sessions are bound to it: a preview cookie is never valid in production and the reverse.
+export const ENV = process.env.VERCEL_ENV === "production" ? "production" : "preview";
 
 const b64 = (b) => Buffer.from(b).toString("base64url");
 const sign = (p) => crypto.createHmac("sha256", secret()).update(p).digest("base64url");
 
 export function makeSession(user) {
-  const body = b64(JSON.stringify({ ...user, exp: Date.now() + MAX_AGE * 1000 }));
+  const body = b64(JSON.stringify({ ...user, env: ENV, exp: Date.now() + MAX_AGE * 1000 }));
   return body + "." + sign(body);
 }
 export function readSession(req) {
@@ -22,7 +25,7 @@ export function readSession(req) {
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
   try {
     const u = JSON.parse(Buffer.from(body, "base64url").toString());
-    return u.exp > Date.now() && u.sub ? u : null;
+    return u.exp > Date.now() && u.sub && u.env === ENV ? u : null;
   } catch { return null; }
 }
 export function cookieHeader(value, maxAge = MAX_AGE) {
@@ -53,10 +56,10 @@ async function redis(cmd) {
 }
 export const dbReady = () => !!(redisUrl() && redisToken());
 export async function loadUser(sub) {
-  const v = await redis(["GET", "user:" + sub]);
+  const v = await redis(["GET", ENV + ":user:" + sub]);
   return v ? JSON.parse(v) : null;
 }
-export async function saveUser(sub, rec) { await redis(["SET", "user:" + sub, JSON.stringify(rec)]); }
+export async function saveUser(sub, rec) { await redis(["SET", ENV + ":user:" + sub, JSON.stringify(rec)]); }
 
 export async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
