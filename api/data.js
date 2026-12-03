@@ -12,12 +12,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ data: rec ? rec.data : null, updatedAt: rec ? rec.updatedAt : null });
     }
     if (req.method === "PUT") {
-      const { data, importOnly } = await readBody(req);
+      const { data, importOnly, auto } = await readBody(req);
       if (!data || typeof data !== "object" || Array.isArray(data)) return res.status(400).json({ error: "data must be an object" });
       if (JSON.stringify(data).length > 900000) return res.status(413).json({ error: "too large" });
       const cur = await loadUser(u.sub);
-      if (importOnly && cur && cur.data) return res.status(409).json({ error: "already has data" });
-      await saveUser(u.sub, { email: u.email, name: u.name, data, updatedAt: new Date().toISOString() });
+      if (importOnly && cur && cur.data && !cur.auto) return res.status(409).json({ error: "already has data" });
+      await saveUser(u.sub, { email: u.email, name: u.name, data, auto: auto === true && !(cur && cur.data && !cur.auto), updatedAt: new Date().toISOString() });
       return res.status(200).json({ ok: true });
     }
     res.status(405).json({ error: "GET or PUT" });

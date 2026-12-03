@@ -40,7 +40,9 @@ async function cloudLoad(user) {
     } else {
       cloud.ready = true;
       cloud.hooks.afterLoad(null);
-      cloudSave(cloud.hooks.getState());
+      // First sign-in with nothing stored: save the blank profile flagged "auto" so the one-time import can still replace it.
+      const st = cloud.hooks.getState(); cloud.lastKey = keyOf(st);
+      fetch("/api/data", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: payload(st), auto: true }) }).catch(() => {});
     }
   } catch (e) { console.warn("cloud load failed", e); }
 }
