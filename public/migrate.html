@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نقل بياناتك</title>
+<style>body{font-family:sans-serif;max-width:520px;margin:40px auto;padding:0 16px}button{padding:12px 18px;font-size:16px;margin:8px 0}pre{background:#f1f5f9;padding:10px;white-space:pre-wrap}</style></head>
+<body><h2>نقل بياناتك من Firebase للسيرفر الجديد</h2>
+<p>الخطوات: ١) سجّل دخول بالسيرفر الجديد في الصفحة الرئيسية أولاً. ٢) اضغط الزرار ده، وسجّل بجوجل اللي كان مربوط بالقديم. بنقرأ بس، ومش بنكتب أو نمسح حاجة في Firebase.</p>
+<button id="go">نقل البيانات</button><pre id="log"></pre>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+const log=(t)=>{document.getElementById("log").textContent+=t+"\n"};
+document.getElementById("go").onclick=async()=>{
+  try{
+    const me=await fetch("/api/me"); if(!me.ok){log("لازم تسجل دخول في الصفحة الرئيسية الأول.");return;}
+    firebase.initializeApp({apiKey:"AIzaSyDpd3JM18bcwWYfyduVR5zTDT4xTxR_A-Q",authDomain:"gpaa-c66e0.firebaseapp.com",projectId:"gpaa-c66e0"});
+    const cred=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const doc=await firebase.firestore().collection("students").doc(cred.user.uid).get();
+    if(!doc.exists){log("مفيش بيانات قديمة لحسابك.");return;}
+    const data=JSON.parse(JSON.stringify(doc.data()));
+    const r=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data,importOnly:true})});
+    log(r.ok?"تم النقل ✓ ("+Object.keys(data).length+" حقل)":r.status==409?"السيرفر عنده بيانات بالفعل، ما اتغيرش حاجة.":"فشل: "+r.status);
+  }catch(e){log("خطأ: "+e.message)}
+};
+</script></body></html>
