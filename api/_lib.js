@@ -45,7 +45,7 @@ export async function verifyGoogle(credential) {
 
 const redisUrl = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-async function redis(cmd) {
+export async function redis(cmd) {
   const r = await fetch(redisUrl(), {
     method: "POST", headers: { Authorization: "Bearer " + redisToken(), "Content-Type": "application/json" },
     body: JSON.stringify(cmd),
@@ -66,3 +66,7 @@ export async function readBody(req) {
   let s = ""; for await (const c of req) s += c;
   try { return JSON.parse(s || "{}"); } catch { return {}; }
 }
+
+// Site owner only: Google accounts (verified by Google at sign-in) allowed to open the admin page.
+export const ADMIN_EMAILS = ["hamzaesamyosry@gmail.com", "hamzayosry16@gmail.com"];
+export const isAdmin = (u) => !!u && ADMIN_EMAILS.includes(String(u.email || "").toLowerCase());

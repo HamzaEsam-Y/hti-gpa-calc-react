@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة صاحب الموقع</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;max-width:900px;margin:0 auto;padding:16px;line-height:1.7;color:#1e293b;background:#f8fafc}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:14px}
+td,th{border:1px solid #e2e8f0;padding:4px 8px;text-align:right}
+.muted{color:#64748b;font-size:13px}
+input{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>لوحة صاحب الموقع</h1>
+<div id="msg" class="muted">جاري التحميل...</div>
+<input id="q" placeholder="ابحث بالاسم أو الإيميل" style="display:none">
+<div id="list"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let all = [];
+function coursesHtml(d) {
+  let out = "";
+  const years = (d && d.allYearsCourses) || {};
+  Object.keys(years).forEach((y) => {
+    Object.keys(years[y] || {}).forEach((sem) => {
+      const rows = (years[y][sem] || []).filter((c) => c && (c.searchVal || c.grade));
+      if (!rows.length) return;
+      out += "<h4>" + esc(y) + " - " + esc(sem) + "</h4><table><tr><th>المادة</th><th>الساعات</th><th>التقدير</th></tr>" +
+        rows.map((c) => "<tr><td>" + esc(c.searchVal || c.name || "") + "</td><td>" + esc(c.credits) + "</td><td>" + esc(c.grade) + "</td></tr>").join("") + "</table>";
+    });
+  });
+  return out || '<p class="muted">لا توجد مواد مسجلة.</p>';
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const rows = all.filter((s) => !q || (s.name + " " + s.email + " " + ((s.data || {}).name || "")).toLowerCase().includes(q));
+  $("list").innerHTML = rows.map((s) => {
+    const d = s.data || {};
+    return '<details class="card"><summary>' + esc(d.name || s.name || "-") + " | " + esc(s.email) + '</summary>' +
+      '<p class="muted">آخر تحديث: ' + esc(s.updatedAt || "-") + (s.auto ? " (ملف فاضي تلقائي)" : "") + "</p>" +
+      "<p>الكود: " + esc(d.code) + " | الفرقة: " + esc(d.batch) + " | ساعات سابقة: " + esc(d.prevHours) + " | المعدل السابق: " + esc(d.prevGpa) + "</p>" +
+      coursesHtml(d) + "</details>";
+  }).join("");
+}
+fetch("/api/admin").then(async (r) => {
+  if (r.status === 401) { $("msg").innerHTML = 'سجل دخول بجوجل الأول من <a href="/">الصفحة الرئيسية</a> بحسابك، وبعدين ارجع هنا.'; return; }
+  if (r.status === 403) { $("msg").textContent = "الصفحة دي لصاحب الموقع بس."; return; }
+  if (!r.ok) { $("msg").textContent = "حصل خطأ (" + r.status + ")"; return; }
+  const j = await r.json(); all = j.students;
+  $("msg").textContent = "عدد الطلاب المسجلين: " + j.count;
+  $("q").style.display = "block"; $("q").addEventListener("input", render); render();
+});
+</script>
+</body>
+</html>
