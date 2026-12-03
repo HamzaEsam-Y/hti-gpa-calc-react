@@ -22,7 +22,7 @@ export default function Markup(props) {
               </svg>
               <span>تسجيل الدخول باستخدام Google</span>
             </button>
-            <span className="text-[10px] text-slate-400 mt-4 block">بياناتك الأكاديمية مشفرة ومحفوظة بأمان في خوادم Google Firebase</span>
+            <span className="text-[10px] text-slate-400 mt-4 block">بياناتك الأكاديمية مشفرة ومحفوظة بأمان في خادم الموقع</span>
           </div>
         </div>
         {/* ============================================================== */}
