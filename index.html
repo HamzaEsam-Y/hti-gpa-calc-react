@@ -5,15 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>حاسبة المعدل التراكمي - المعهد العالي للتكنولوجيا (React)</title>
   <script>
-    tailwind = { config: { theme: { extend: { fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] } } } } };
+    tailwind = { config: { theme: { extend: { fontFamily: { sans: ['IBM Plex Sans Arabic', 'Cairo', 'Tajawal', 'sans-serif'] } } } } };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&family=Almarai:wght@300;400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    /* theme: always start light; dark only after the student taps the toggle (ignores the phone's own setting) */
+    (function () {
+      var KEY = 'gpa_theme_v1';
+      var t = null;
+      try { t = localStorage.getItem(KEY); } catch (e) {}
+      if (t !== 'dark') t = 'light';
+      if (t === 'dark') document.documentElement.classList.add('dark');
+      document.documentElement.style.colorScheme = (t === 'dark') ? 'dark' : 'light';
+    })();
+  </script>
   <style>
-    body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+    :root { --app-font: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', sans-serif; --card-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 28px -18px rgba(15,23,42,.28); }
+    body { font-family: var(--app-font) !important; }
 
     .autocomplete-items {
       position: absolute;
@@ -82,7 +94,225 @@
       button, .no-print {
         display: none !important;
       }
+      /* visibility:hidden keeps the hidden page's height, which printed blank pages after the record;
+         remove the rest of the page from the print layout instead */
+      html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+      header, main, #login-overlay, #profile-modal, #past-courses-modal { display: none !important; }
     }
+
+    /* ---- phone in landscape: give the transcript modal room for the records ---- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #transcript-modal { padding: 4px !important; }
+      #transcript-modal > div { max-height: 98vh !important; border-radius: 1rem !important; }
+      #transcript-modal > div > div:first-child { padding: 6px 12px !important; gap: 8px !important; }
+      #transcript-modal > div > div:first-child p { display: none !important; }
+      #transcript-modal > div > div:first-child .w-12 { width: 1.75rem !important; height: 1.75rem !important; border-radius: .5rem !important; }
+      #transcript-modal > div > div:first-child h3 { font-size: .8rem !important; }
+      #transcript-modal > div > div:first-child button { padding-top: .3rem !important; padding-bottom: .3rem !important; }
+      #transcript-modal > div > div:nth-child(2) { padding: 6px 12px !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; }
+      #transcript-modal > div > div:nth-child(2) span { margin-bottom: 0 !important; }
+      #transcript-modal > div > div:last-child { display: none !important; }
+      #transcriptContentBody { padding: 10px 12px !important; }
+    }
+
+    /* ---- transcript table readable at 375px: scrolls inside its card with a hint (from the fixed copy) ---- */
+    .transcript-scroll-hint {
+      display: none;
+      margin-top: 0.4rem;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    @media (max-width: 640px) {
+      #transcriptContentBody {
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+      }
+      #transcriptContentBody .overflow-x-auto {
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        overscroll-behavior-x: contain;
+      }
+      #transcriptContentBody table {
+        min-width: 440px;
+        table-layout: auto;
+      }
+      #transcriptContentBody th,
+      #transcriptContentBody td {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
+      /* عمود اسم المقرر يبقى أوسع عمود ويقرأ كاملاً */
+      #transcriptContentBody table th:nth-child(2),
+      #transcriptContentBody table td:nth-child(2) {
+        min-width: 140px;
+      }
+      .transcript-scroll-hint {
+        display: block;
+      }
+    }
+
+    /* ---- past-courses modal: fill the screen, bigger list, denser but larger rows (from the fixed copy) ---- */
+    #pastCoursesListContainer > div { padding: 10px 11px; }
+    #pastCoursesListContainer > div > .grid { gap: 6px; }
+    #past-courses-modal .past-course-row { padding: 7px 9px; gap: 6px; }
+    #past-courses-modal .past-course-row strong { font-size: 13px; line-height: 1.35; }
+    #past-courses-modal .past-course-row .font-mono { font-size: 11.5px; }
+    #past-courses-modal .past-course-checkbox { width: 19px; height: 19px; }
+
+    /* ---- subtle fade at the tab strip edge so it reads as "there is more" ---- */
+    #tabs-scroller { scroll-behavior: auto; }
+    #tabs-scroller.has-more-left {
+      -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent 100%);
+    }
+    #tabs-scroller.has-more-right {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+    }
+    #tabs-scroller.has-more-left.has-more-right {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);
+    }
+
+    /* ---- sections fade and slide a few pixels when the student switches tabs ---- */
+    .tab-swap-anim { will-change: opacity, transform; }
+
+    /* ---- keep the last card clear of the fixed undo/redo dock ---- */
+    main { padding-bottom: 5.5rem !important; }
+
+    /* ---- softer cards, rounder corners ---- */
+    .bg-white.rounded-xl, .bg-white.rounded-2xl, .bg-white.rounded-3xl {
+      box-shadow: var(--card-shadow);
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .bg-white.rounded-2xl, .bg-white.rounded-3xl { border-radius: 1.35rem; }
+
+    /* ---- light tap feedback on buttons ---- */
+    button, [role="button"] { transition: transform .12s ease, background-color .16s ease, box-shadow .16s ease, color .16s ease; }
+    button:active:not(:disabled), [role="button"]:active { transform: scale(.972); }
+    @media (prefers-reduced-motion: reduce) { button:active:not(:disabled), [role="button"]:active { transform: none; } }
+  </style>
+  <style id="theme-layer">
+    /* ---- dark mode ---- */
+    html.dark body { background-color: #0b1220 !important; color: #e2e8f0 !important; }
+    html.dark header { border-bottom-color: rgba(16,185,129,.25) !important; }
+
+    html.dark [class*="bg-white"] { background-color: #131d31 !important; }
+    html.dark [class~="bg-slate-50"], html.dark [class*="bg-slate-50/"] { background-color: #0f172a !important; }
+    html.dark [class*="bg-slate-100"] { background-color: #182338 !important; }
+    html.dark [class~="bg-emerald-50"], html.dark [class*="bg-emerald-50/"] { background-color: #0d2a23 !important; }
+    html.dark [class~="bg-teal-50"], html.dark [class*="bg-teal-50/"] { background-color: #0b2b2b !important; }
+    html.dark [class~="bg-blue-50"], html.dark [class*="bg-blue-50/"] { background-color: #101f38 !important; }
+    html.dark [class~="bg-amber-50"], html.dark [class*="bg-amber-50/"] { background-color: #2a2210 !important; }
+    html.dark [class~="bg-rose-50"], html.dark [class*="bg-rose-50/"] { background-color: #2c1418 !important; }
+    html.dark [class~="bg-emerald-100"], html.dark [class*="bg-emerald-100/"] { background-color: #0f3a2e !important; }
+
+    html.dark .text-slate-900 { color: #f1f5f9 !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #b6c2d2 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .text-slate-400 { color: #8494a8 !important; }
+    html.dark .text-emerald-900 { color: #a7f3d0 !important; }
+    html.dark .text-emerald-800 { color: #6ee7b7 !important; }
+    html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+    html.dark .text-emerald-600 { color: #34d399 !important; }
+
+    html.dark [class*="border-slate-100"] { border-color: #1e2a44 !important; }
+    html.dark [class*="border-slate-200"] { border-color: #243049 !important; }
+    html.dark [class*="border-slate-300"] { border-color: #2b3956 !important; }
+    html.dark [class*="border-emerald-200"] { border-color: #1f4d3e !important; }
+    html.dark [class*="border-emerald-300"] { border-color: #276749 !important; }
+    html.dark [class*="border-teal-200"] { border-color: #1b4a4a !important; }
+    html.dark [class*="border-blue-200"] { border-color: #1e3a5f !important; }
+    html.dark [class*="border-amber-300"] { border-color: #5a4a1d !important; }
+
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #2b3956 !important;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b !important; }
+
+    html.dark .bg-gradient-to-r.from-emerald-50 {
+      background-image: linear-gradient(to right, #0d2a23, #0b2733, #101f38) !important;
+    }
+    html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-lg {
+      box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.7) !important;
+    }
+
+    html.dark .semester-table tr, html.dark #bestWorstCoursesTable tr { background: #131d31 !important; border-color: #243049 !important; }
+    html.dark #bestWorstCoursesTable td, html.dark #bestWorstCoursesTable tr > * { border-color: #243049 !important; }
+    html.dark .autocomplete-items { background: #131d31 !important; }
+    /* ---- dark mode: colored backgrounds and text that had no dark counterpart (contrast fix) ---- */
+    html.dark [class~="bg-slate-200"] { background-color: #243049 !important; }
+    html.dark [class~="bg-slate-300"] { background-color: #2b3956 !important; }
+    html.dark [class~="bg-blue-50"], html.dark [class*="bg-blue-50/"] { background-color: #101f38 !important; }
+    html.dark [class~="bg-blue-100"], html.dark [class*="bg-blue-100/"] { background-color: #14284a !important; }
+    html.dark [class~="bg-blue-200"] { background-color: #1e3a5f !important; }
+    html.dark .text-blue-950, html.dark .text-blue-900, html.dark .text-blue-800 { color: #bfdbfe !important; }
+    html.dark .text-blue-700, html.dark .text-blue-600 { color: #93c5fd !important; }
+    html.dark [class~="bg-amber-50"], html.dark [class*="bg-amber-50/"] { background-color: #2a2210 !important; }
+    html.dark [class~="bg-amber-100"], html.dark [class*="bg-amber-100/"] { background-color: #33290f !important; }
+    html.dark [class~="bg-amber-200"] { background-color: #4a3a12 !important; }
+    html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color: #fde68a !important; }
+    html.dark .text-amber-700, html.dark .text-amber-600 { color: #fcd34d !important; }
+    html.dark [class~="bg-rose-50"], html.dark [class*="bg-rose-50/"] { background-color: #2c1418 !important; }
+    html.dark [class~="bg-rose-100"], html.dark [class*="bg-rose-100/"] { background-color: #3a1a20 !important; }
+    html.dark [class~="bg-rose-200"] { background-color: #4f222b !important; }
+    html.dark .text-rose-950, html.dark .text-rose-900, html.dark .text-rose-800 { color: #fecdd3 !important; }
+    html.dark .text-rose-700, html.dark .text-rose-600 { color: #fda4af !important; }
+    html.dark [class~="bg-red-50"], html.dark [class*="bg-red-50/"] { background-color: #2c1418 !important; }
+    html.dark [class~="bg-red-100"], html.dark [class*="bg-red-100/"] { background-color: #3a1a20 !important; }
+    html.dark [class~="bg-red-200"] { background-color: #4f222b !important; }
+    html.dark .text-red-950, html.dark .text-red-900, html.dark .text-red-800 { color: #fecaca !important; }
+    html.dark .text-red-700, html.dark .text-red-600 { color: #fca5a5 !important; }
+    html.dark [class~="bg-orange-50"], html.dark [class*="bg-orange-50/"] { background-color: #2d1a0e !important; }
+    html.dark [class~="bg-orange-100"], html.dark [class*="bg-orange-100/"] { background-color: #3a2210 !important; }
+    html.dark [class~="bg-orange-200"] { background-color: #4f2e14 !important; }
+    html.dark .text-orange-950, html.dark .text-orange-900, html.dark .text-orange-800 { color: #fed7aa !important; }
+    html.dark .text-orange-700, html.dark .text-orange-600 { color: #fdba74 !important; }
+    html.dark [class~="bg-yellow-50"], html.dark [class*="bg-yellow-50/"] { background-color: #2a2610 !important; }
+    html.dark [class~="bg-yellow-100"], html.dark [class*="bg-yellow-100/"] { background-color: #332e0f !important; }
+    html.dark [class~="bg-yellow-200"] { background-color: #4a4212 !important; }
+    html.dark .text-yellow-950, html.dark .text-yellow-900, html.dark .text-yellow-800 { color: #fef08a !important; }
+    html.dark .text-yellow-700, html.dark .text-yellow-600 { color: #fde047 !important; }
+    html.dark [class~="bg-teal-50"], html.dark [class*="bg-teal-50/"] { background-color: #0b2b2b !important; }
+    html.dark [class~="bg-teal-100"], html.dark [class*="bg-teal-100/"] { background-color: #0e3636 !important; }
+    html.dark [class~="bg-teal-200"] { background-color: #124646 !important; }
+    html.dark .text-teal-950, html.dark .text-teal-900, html.dark .text-teal-800 { color: #99f6e4 !important; }
+    html.dark .text-teal-700, html.dark .text-teal-600 { color: #5eead4 !important; }
+    html.dark [class~="bg-indigo-50"], html.dark [class*="bg-indigo-50/"] { background-color: #171c3a !important; }
+    html.dark [class~="bg-indigo-100"], html.dark [class*="bg-indigo-100/"] { background-color: #1e2548 !important; }
+    html.dark [class~="bg-indigo-200"] { background-color: #2a3366 !important; }
+    html.dark .text-indigo-950, html.dark .text-indigo-900, html.dark .text-indigo-800 { color: #c7d2fe !important; }
+    html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #a5b4fc !important; }
+    html.dark [class~="bg-purple-50"], html.dark [class*="bg-purple-50/"] { background-color: #241638 !important; }
+    html.dark [class~="bg-purple-100"], html.dark [class*="bg-purple-100/"] { background-color: #2d1b46 !important; }
+    html.dark [class~="bg-purple-200"] { background-color: #3d2561 !important; }
+    html.dark .text-purple-950, html.dark .text-purple-900, html.dark .text-purple-800 { color: #e9d5ff !important; }
+    html.dark .text-purple-700, html.dark .text-purple-600 { color: #d8b4fe !important; }
+    html.dark [class~="bg-violet-50"], html.dark [class*="bg-violet-50/"] { background-color: #201740 !important; }
+    html.dark [class~="bg-violet-100"], html.dark [class*="bg-violet-100/"] { background-color: #291d52 !important; }
+    html.dark [class~="bg-violet-200"] { background-color: #382b73 !important; }
+    html.dark .text-violet-950, html.dark .text-violet-900, html.dark .text-violet-800 { color: #ddd6fe !important; }
+    html.dark .text-violet-700, html.dark .text-violet-600 { color: #c4b5fd !important; }
+    html.dark [class~="bg-sky-50"], html.dark [class*="bg-sky-50/"] { background-color: #0b2536 !important; }
+    html.dark [class~="bg-sky-100"], html.dark [class*="bg-sky-100/"] { background-color: #0e3046 !important; }
+    html.dark [class~="bg-sky-200"] { background-color: #143f5c !important; }
+    html.dark .text-sky-950, html.dark .text-sky-900, html.dark .text-sky-800 { color: #bae6fd !important; }
+    html.dark .text-sky-700, html.dark .text-sky-600 { color: #7dd3fc !important; }
+    html.dark [class~="bg-green-50"], html.dark [class*="bg-green-50/"] { background-color: #0d2a1a !important; }
+    html.dark [class~="bg-green-100"], html.dark [class*="bg-green-100/"] { background-color: #103520 !important; }
+    html.dark [class~="bg-green-200"] { background-color: #16472b !important; }
+    html.dark .text-green-950, html.dark .text-green-900, html.dark .text-green-800 { color: #bbf7d0 !important; }
+    html.dark .text-green-700, html.dark .text-green-600 { color: #86efac !important; }
+    /* ---- dark mode: the pre-accumulated record card joins the dark palette, hint text stays readable ---- */
+    html.dark #prevRecordContainer { background-color: #131d31 !important; border-color: #243049 !important; }
+    html.dark #prevRecordContainer > div { background: #1b2742 !important; border-color: #3a3117 !important; }
   </style>
   <link rel="stylesheet" href="/css/app.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

@@ -228,7 +228,7 @@
       margin: [10, 10, 12, 10],
       filename: "HTI_Transcript_" + code.replace(/[\\\/:*?"<>|\s]/g, "") + "_" + safeName + ".pdf",
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".pdf-keep", "h4", "h5"] }
     };

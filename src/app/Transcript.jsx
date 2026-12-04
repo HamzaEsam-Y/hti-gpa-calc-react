@@ -15,7 +15,13 @@ export default function Transcript({ state, update, toast, open, onClose }) {
     if (el("transcriptStudentName")) el("transcriptStudentName").innerText = state.name || "طالب غير مسجل";
     if (el("transcriptStudentCode")) el("transcriptStudentCode").innerText = state.code || "-";
     if (el("transcriptCgpa")) el("transcriptCgpa").innerText = r.cgpaDisplay.toFixed(2);
-    if (el("transcriptHours")) el("transcriptHours").innerText = `${r.earnedHours} من 134 ساعة`;
+    // الساعات المحتسبة للتخرج (الاختياري بسقف 24) من 134؛ لو الإجمالي المجتاز أكبر نكتبه بجانبها بدل ما يظهر "182 من 134"
+    if (el("transcriptHours")) {
+      const gc = r.graduation && typeof r.graduation.counted === "number" ? r.graduation.counted : null;
+      el("transcriptHours").innerText = (gc !== null && r.earnedHours > gc)
+        ? `${gc} من 134 ساعة (إجمالي المجتاز ${r.earnedHours})`
+        : `${r.earnedHours} من 134 ساعة`;
+    }
     const modal = el("transcript-modal");
     if (modal) modal.classList.toggle("hidden", !open);
   }, [state, r, open]);

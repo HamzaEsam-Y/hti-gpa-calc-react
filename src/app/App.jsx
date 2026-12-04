@@ -12,6 +12,7 @@ import { initAuth, cloudSave } from "./auth.js";
 import { initTree, refreshTreeGraph } from "./tree.js";
 import { initSmartTools } from "./smartTools.js";
 import { startArabicHours } from "./arabicHours.js";
+import { initTabStrip } from "./tabStrip.js";
 
 const TAB_ON = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition";
 const TAB_OFF = "tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition";
@@ -28,7 +29,7 @@ function showToast(msg, isError = false) {
   setTimeout(() => t.classList.add("translate-y-24", "opacity-0"), 3000);
 }
 
-function switchTab(tab) {
+function applyTab(tab) {
   ["calculator", "suite", "bylaws", "tree"].forEach((t) => {
     const sec = document.getElementById(`${t}-section`);
     if (sec) sec.classList.toggle("hidden", t !== tab);
@@ -37,11 +38,63 @@ function switchTab(tab) {
   });
 }
 
+/* smooth tab switch - the outgoing section fades out, the incoming one fades in */
+const SECTIONS = { calculator: "calculator-section", suite: "suite-section", tree: "tree-section", bylaws: "bylaws-section" };
+const OUT_MS = 150, IN_MS = 220;
+let tabBusy = false;
+function switchTab(tab) {
+  let reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const target = document.getElementById(SECTIONS[tab] || "");
+  let current = null;
+  for (const k in SECTIONS) {
+    const el = document.getElementById(SECTIONS[k]);
+    if (el && !el.classList.contains("hidden")) { current = el; break; }
+  }
+  if (reduce || tabBusy || !target || !current || current === target) { applyTab(tab); return; }
+  tabBusy = true;
+
+  current.classList.add("tab-swap-anim");
+  current.style.transition = `opacity ${OUT_MS}ms ease, transform ${OUT_MS}ms ease`;
+  current.style.opacity = "0";
+  current.style.transform = "translateY(6px)";
+
+  setTimeout(() => {
+    applyTab(tab);
+    current.classList.remove("tab-swap-anim");
+    current.style.transition = "";
+    current.style.opacity = "";
+    current.style.transform = "";
+
+    const incoming = document.getElementById(SECTIONS[tab]);
+    if (incoming) {
+      incoming.classList.add("tab-swap-anim");
+      incoming.style.transition = "none";
+      incoming.style.opacity = "0";
+      incoming.style.transform = "translateY(-6px)";
+      void incoming.offsetHeight;
+      incoming.style.transition = `opacity ${IN_MS}ms ease, transform ${IN_MS}ms ease`;
+      incoming.style.opacity = "1";
+      incoming.style.transform = "translateY(0)";
+      setTimeout(() => {
+        incoming.classList.remove("tab-swap-anim");
+        incoming.style.transition = "";
+        incoming.style.opacity = "";
+        incoming.style.transform = "";
+        tabBusy = false;
+      }, IN_MS + 40);
+    } else {
+      tabBusy = false;
+    }
+  }, OUT_MS);
+}
+
 export default function App() {
   const [state, update, hist] = useStore();
   const [pastOpen, setPastOpen] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   useEffect(() => startArabicHours(), []);
+  useEffect(() => initTabStrip(), []);
   useEffect(() => {
     const h = (e) => {
       const b = e.target.closest && e.target.closest("[id^=tab-btn-]");
@@ -183,15 +236,14 @@ export default function App() {
     const page = document.getElementById("transcriptPageBtn");
     const close = document.getElementById("transcriptCloseBtn");
     const print = document.getElementById("transcriptPrintBtn");
-    const card = document.getElementById("transcriptCardBtn");
     const onOpen = () => setTranscriptOpen(true);
     const onClose = () => setTranscriptOpen(false);
     const onPrint = () => exportTranscriptToPDF(showToast, stateRef.current.currentViewYear);
-    [page, card].forEach((el) => el && el.addEventListener("click", onOpen));
+    if (page) page.addEventListener("click", onOpen);
     if (close) close.addEventListener("click", onClose);
     if (print) print.addEventListener("click", onPrint);
     return () => {
-      [page, card].forEach((el) => el && el.removeEventListener("click", onOpen));
+      if (page) page.removeEventListener("click", onOpen);
       if (close) close.removeEventListener("click", onClose);
       if (print) print.removeEventListener("click", onPrint);
     };
@@ -199,7 +251,7 @@ export default function App() {
 
   return (
     <>
-      <Markup calculator={<Calculator state={state} update={update} toast={toast} openPastCourses={() => setPastOpen(true)} openTranscript={() => setTranscriptOpen(true)} />} />
+      <Markup calculator={<Calculator state={state} update={update} toast={toast} openPastCourses={() => setPastOpen(true)} />} />
       <PastCourses state={state} update={update} toast={showToast} open={pastOpen} onClose={() => setPastOpen(false)} />
       <Transcript state={state} update={update} toast={showToast} open={transcriptOpen} onClose={() => setTranscriptOpen(false)} />
     </>

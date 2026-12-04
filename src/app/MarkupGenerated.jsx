@@ -1,5 +1,34 @@
-import React from "react";
+import React, { useState } from "react";
+import Icon from "./Icon.jsx";
+
+/* theme: same key as the bootstrap in index.html; always starts light, dark only after a tap */
+function useTheme() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const toggle = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    document.documentElement.style.colorScheme = next ? "dark" : "light";
+    try { localStorage.setItem("gpa_theme_v1", next ? "dark" : "light"); } catch (e) {}
+    setDark(next);
+  };
+  return [dark, toggle];
+}
+
+/* guide card: collapsible on phones; open on the first visit only (desktop always shows the steps) */
+function useGuideCard() {
+  const [open, setOpen] = useState(() => {
+    try {
+      if (localStorage.getItem("gpa_guide_seen_v1") === "1") return false;
+      localStorage.setItem("gpa_guide_seen_v1", "1");
+      return true;
+    } catch (e) { return false; }
+  });
+  return [open, () => setOpen((o) => !o)];
+}
+
 export default function Markup(props) {
+    const [dark, toggleTheme] = useTheme();
+    const [guideOpen, toggleGuide] = useGuideCard();
     return (
       <div>
         {/* ============================================================== */}
@@ -115,7 +144,7 @@ export default function Markup(props) {
         {/* ============================================================== */}
         {/* 3. ACADEMIC TRANSCRIPT MODAL (سجل المواد والتقديرات لكل سنة وترم) */}
         {/* ============================================================== */}
-        <div id="transcript-modal" className="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div id="transcript-modal" className="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-b border-emerald-500/20 shrink-0">
@@ -124,7 +153,7 @@ export default function Markup(props) {
                   <i data-lucide="scroll-text" className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-black flex items-center gap-2">
+                  <h3 className="text-sm sm:text-lg font-black flex items-center gap-2 flex-wrap">
                     <span>السجل الأكاديمي التراكمي الشامل (Official Transcript)</span>
                     <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-mono">134 Hrs</span>
                   </h3>
@@ -177,20 +206,20 @@ export default function Markup(props) {
         {/* 4. PAST COURSES CHECKLIST MODAL (تحديد المقررات السابقة للفرق 2 و 3 و 4) */}
         {/* ============================================================== */}
         <div id="past-courses-modal" className="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[97vh] sm:h-auto sm:max-h-[94vh] animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-6 border-b border-emerald-500/20 shrink-0">
+            <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-3 sm:p-5 border-b border-emerald-500/20 shrink-0">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-2xl shadow-lg shadow-emerald-500/30">
-                    <i data-lucide="check-check" className="w-6 h-6" />
+                  <div className="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-xl shadow-lg shadow-emerald-500/30 shrink-0">
+                    <i data-lucide="check-check" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-black flex items-center gap-2">
                       <span>تحديد المقررات السابقة المجتازة بنجاح</span>
                       <span id="pastModalBatchBadge" className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold">الفرقة الثانية</span>
                     </h3>
-                    <p className="text-xs text-slate-300 font-medium">خطوة إلزامية: يرجى تحديد المواد التي أنجزتها بنجاح لتفعيل شجرة المتطلبات وحساب التخرج بدقة</p>
+                    <p className="hidden sm:block text-xs text-slate-300 font-medium">خطوة إلزامية: يرجى تحديد المواد التي أنجزتها بنجاح لتفعيل شجرة المتطلبات وحساب التخرج بدقة</p>
                   </div>
                 </div>
                 <button id="closePastCoursesModalBtn" className="hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition" title="إغلاق النافذة">
@@ -198,7 +227,7 @@ export default function Markup(props) {
                 </button>
               </div>
               {/* Quick actions and counters */}
-              <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   <button id="pastSelectAllBtn" type="button" className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow-xs flex items-center gap-1.5">
                     <i data-lucide="check" className="w-3.5 h-3.5" />
@@ -216,17 +245,17 @@ export default function Markup(props) {
               </div>
             </div>
             {/* بانر تنبيه إجباري (يظهر فقط عند أول دخول) */}
-            <div id="pastModalMandatoryBanner" className="hidden px-4 sm:px-6 py-3 bg-amber-50 border-b border-amber-200 shrink-0">
+            <div id="pastModalMandatoryBanner" className="hidden px-3 sm:px-6 py-2 bg-amber-50 border-b border-amber-200 shrink-0">
               <div className="flex items-center gap-2.5">
-                <span className="text-xl shrink-0">⚠️</span>
+                <span className="text-base shrink-0">⚠️</span>
                 <div>
                   <p className="text-xs font-black text-amber-900">خطوة إجبارية — لا يمكن المتابعة قبل تحديد مقرراتك</p>
-                  <p className="text-[11px] text-amber-800 font-medium mt-0.5">يرجى تحديد جميع المقررات التي اجتزتها بنجاح في السنوات السابقة، ثم اضغط "تأكيد وحفظ".</p>
+                  <p className="text-[11px] text-amber-800 font-medium mt-0.5">يرجى تحديد جميع المقررات التي اجتزتها بنجاح في السنوات السابقة، ثم اضغط "حفظ المقررات".</p>
                 </div>
               </div>
             </div>
             {/* Search & Add Bar in Past Courses Modal */}
-            <div className="px-4 sm:px-6 py-3 bg-white border-b border-slate-200 shrink-0">
+            <div className="px-3 sm:px-6 py-2 bg-white border-b border-slate-200 shrink-0">
               <div className="relative">
                 <input type="text" id="pastCoursesSearchInput" placeholder="🔍 ابحث بكود المادة أو اسمها (أو اكتب اسم مادة لإضافتها إذا لم تكن موجودة بالقائمة)..." className="w-full text-xs font-bold pr-9 pl-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
                 <i data-lucide="search" className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
@@ -245,17 +274,17 @@ export default function Markup(props) {
               </div>
             </div>
             {/* Checklist Body */}
-            <div id="pastCoursesListContainer" className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-slate-50/50">
+            <div id="pastCoursesListContainer" className="p-2.5 sm:p-4 overflow-y-auto space-y-3 flex-1 bg-slate-50/50 overscroll-contain">
               {/* Rendered dynamically by renderPastCoursesChecklist() */}
             </div>
             {/* Modal Footer */}
-            <div className="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-              <div className="text-xs text-slate-500 text-center sm:text-right">
+            <div className="p-2.5 sm:p-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
+              <div className="hidden sm:block text-xs text-slate-500 text-center sm:text-right">
                 💡 يمكنك دائماً تعديل أي مقرر أو تقديره لاحقاً من سجل المقررات الأكاديمي.
               </div>
               <button id="pastSaveBtn" type="button" className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/20 transition-all transform active:scale-95">
                 <i data-lucide="check-circle" className="w-4 h-4" />
-                <span>تأكيد وحفظ المقررات المجتازة والانتقال لدراستك</span>
+                <span>حفظ المقررات</span>
               </button>
             </div>
           </div>
@@ -298,6 +327,10 @@ export default function Markup(props) {
                 </button>
                 <input type="file" id="backupFileInput" className="hidden" accept=".json" />
               </div>
+              <button id="themeToggle" type="button" onClick={toggleTheme} title={dark ? "الوضع النهاري" : "الوضع الليلي"} aria-label="تبديل الوضع الليلي"
+                      className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0">
+                <Icon name={dark ? "sun" : "moon"} className="w-4 h-4" />
+              </button>
               <div id="authContainer">
                 <button id="googleSignInBtn" className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold transition shadow-md border border-slate-200">
                   <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -314,10 +347,10 @@ export default function Markup(props) {
                     <span id="userName" className="block text-xs font-bold text-white leading-tight">طالب</span>
                     <span className="block text-[10px] text-emerald-300 font-mono leading-none">بياناتك محفوظة سحابياً ☁️</span>
                   </div>
-                  <button id="signOutBtn" id="profileEditBtn" className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
+                  <button id="profileEditBtn" className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-slate-700/60 transition" title="تعديل الملف الشخصي">
                     <i data-lucide="user-cog" className="w-4 h-4" />
                   </button>
-                  <button className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition" title="تسجيل الخروج">
+                  <button id="signOutBtn" className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition" title="تسجيل الخروج">
                     <i data-lucide="log-out" className="w-4 h-4" />
                   </button>
                 </div>
@@ -325,22 +358,22 @@ export default function Markup(props) {
             </div>
           </div>
           {/* Sub Navigation Tabs */}
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto border-t border-slate-800/80 scrollbar-none">
-            <button id="tab-btn-calculator" className="tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition">
+          <div id="tabs-scroller" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto border-t border-slate-800/80 scrollbar-none">
+            <button id="tab-btn-calculator" className="tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-2 whitespace-nowrap transition">
               <i data-lucide="calculator" className="w-4 h-4" />
-              <span>الحاسبة الأكاديمية والفصول</span>
+              <span>الحاسبة والفصول</span>
             </button>
-            <button id="tab-btn-suite" className="tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
+            <button id="tab-btn-suite" className="tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
               <i data-lucide="sparkles" className="w-4 h-4 text-amber-400" />
-              <span>الأدوات الأكاديمية الذكية (4 أدوات)</span>
+              <span>الأدوات الذكية</span>
             </button>
-            <button id="tab-btn-bylaws" className="tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
-              <i data-lucide="book-open" className="w-4 h-4" />
-              <span>الدليل الشامل للائحة الأكاديمية</span>
-            </button>
-            <button id="tab-btn-tree" className="tab-btn px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
+            <button id="tab-btn-tree" className="tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
               <i data-lucide="git-merge" className="w-4 h-4 text-teal-400" />
-              <span>شجرة المواد المتطلبات (Prerequisites Tree)</span>
+              <span>شجرة المتطلبات</span>
+            </button>
+            <button id="tab-btn-bylaws" className="tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
+              <i data-lucide="book-open" className="w-4 h-4" />
+              <span>اللائحة الأكاديمية</span>
             </button>
           </div>
         </header>
@@ -356,33 +389,37 @@ export default function Markup(props) {
         </div>
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
           {/* Onboarding Guidance */}
-          <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200/90 rounded-2xl p-4 shadow-sm">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow">
-                <i data-lucide="compass" className="w-5 h-5" />
+          <div id="guideCard" className="bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200/90 rounded-2xl p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow">
+                <i data-lucide="compass" className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div className="flex-1 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-extrabold text-slate-900 text-[13px] sm:text-sm leading-snug flex items-center gap-1.5 min-w-0">
                     <span>خريطة الاستخدام والإرشادات الأكاديمية للطالب</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 font-bold">دليلك الأكاديمي</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 font-bold shrink-0 hidden md:inline">دليلك الأكاديمي</span>
                   </h3>
-                  <span className="text-slate-500 font-medium">خطوات بسيطة لحساب ومتابعة سجلك دون تشتت:</span>
+                  <button id="guideToggle" type="button" onClick={toggleGuide} aria-expanded={guideOpen ? "true" : "false"} aria-controls="guideSteps"
+                          className="md:hidden shrink-0 w-7 h-7 rounded-full bg-white/70 border border-emerald-200 text-emerald-800 flex items-center justify-center">
+                    <Icon name="chevron-down" className={"w-4 h-4 transition-transform duration-200" + (guideOpen ? " rotate-180" : "")} />
+                  </button>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-                  <div className="bg-white/80 p-2.5 rounded-xl border border-emerald-200/60 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">1</span>
-                    <p className="text-slate-700"><strong>ملفك الشخصي:</strong> بياناتك محفوظة في البروفايل ويمكنك تعديلها من زر البروفايل بالأعلى.</p>
-                  </div>
-                  <div className="bg-white/80 p-2.5 rounded-xl border border-teal-200/60 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-teal-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">2</span>
-                    <p className="text-slate-700"><strong>أضف مقررات فصولك:</strong> ابحث بكود المادة أو اسمها (عربي أو إنجليزي)، وحدد التقدير المتوقع.</p>
-                  </div>
-                  <div className="bg-white/80 p-2.5 rounded-xl border border-blue-200/60 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">3</span>
-                    <p className="text-slate-700"><strong>تابع معدلك وموقعك:</strong> راقب الـ CGPA الفوري وتجنب الإنذار عبر حزمة الأدوات الذكية.</p>
-                  </div>
-                </div>
+                <span className="hidden md:block text-xs text-slate-500 font-medium mt-0.5">خطوات بسيطة لحساب ومتابعة سجلك دون تشتت:</span>
+              </div>
+            </div>
+            <div id="guideSteps" className={(guideOpen ? "grid" : "hidden") + " md:grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-3 mt-2.5 md:mt-3 text-xs"}>
+              <div className="bg-white/80 p-2 md:p-2.5 rounded-xl border border-emerald-200/60 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-emerald-500 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">1</span>
+                <p className="text-slate-700"><strong>ملفك الشخصي:</strong> بياناتك محفوظة في البروفايل ويمكنك تعديلها من زر البروفايل بالأعلى.</p>
+              </div>
+              <div className="bg-white/80 p-2 md:p-2.5 rounded-xl border border-teal-200/60 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-teal-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">2</span>
+                <p className="text-slate-700"><strong>أضف مقررات فصولك:</strong> ابحث بكود المادة أو اسمها (عربي أو إنجليزي)، وحدد التقدير المتوقع.</p>
+              </div>
+              <div className="bg-white/80 p-2 md:p-2.5 rounded-xl border border-blue-200/60 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">3</span>
+                <p className="text-slate-700"><strong>تابع معدلك وموقعك:</strong> راقب الـ CGPA الفوري وتجنب الإنذار عبر حزمة الأدوات الذكية.</p>
               </div>
             </div>
           </div>
@@ -489,7 +526,7 @@ export default function Markup(props) {
                     <select id="t3_Reason" className="w-full text-[11px] font-bold px-1.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800">
                       <option value="fail_1">رسوب (إعادة 1 - حد أقصى B+)</option>
                       <option value="fail_2">رسوب (إعادة 2 - حد أقصى C+)</option>
-                      <option value="fail_3">رسوب (إعادة 3 فأكثر - حد أقصى D)</option>
+                      <option value="fail_3">رسوب (إعادة 3 فأكثر - حد أقصى D+)</option>
                       <option value="improve" selected>تحسين تقدير</option>
                     </select>
                     <select id="t3_CourseHours" className="w-full text-xs font-bold px-2 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800">

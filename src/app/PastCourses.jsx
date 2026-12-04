@@ -212,7 +212,7 @@ export default function PastCourses({ state, update, toast, open, onClose }) {
     const input = document.getElementById("pastCoursesSearchInput");
     const onCloseClick = () => {
       if (!state.hasConfiguredPastCourses && batch !== "الفرقة الأولى") {
-        toast("⚠️ يرجى تحديد مقرراتك السابقة أولاً ثم اضغط تأكيد وحفظ", true);
+        toast("⚠️ يرجى تحديد مقرراتك السابقة أولاً ثم اضغط حفظ المقررات", true);
         return;
       }
       onClose();
