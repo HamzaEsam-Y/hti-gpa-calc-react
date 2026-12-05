@@ -1,5 +1,6 @@
 import { GRADE_POINTS, GRADE_FULL_NAMES, RETAKE_CAPS } from "../engine/config.js";
 import { COURSE_CATALOG, extractCourseCode } from "../engine/catalog.js";
+import { searchCourseCatalog } from "../engine/search.js";
 import { cgpaRound as _cgpaRound } from "../engine/recalc.js";
 /**
  * smart_tools.js - Smart Simulation & Prediction Suite
@@ -392,10 +393,7 @@ import { cgpaRound as _cgpaRound } from "../engine/recalc.js";
         <td class="p-2 relative course-search-wrapper course-search-cell" data-label="المقرر">
           <input type="text" id="search_${rId}" autocomplete="off"
             placeholder="ابحث بالكود أو الاسم (عربي / إنجليزي)..." 
-            onfocus="handleCourseSearchInput(event, '${rId}', true)"
-            oninput="handleCourseSearchInput(event, '${rId}', true)"
-            onkeydown="handleCourseSearchKeydown(event, '${rId}')"
-            class="w-full text-xs font-semibold px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
+            class="w-full text-xs font-semibold px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
           <div id="autocomplete_${rId}" class="autocomplete-items hidden"></div>
         </td>
         <td class="p-2 text-center" data-label="الساعات">
@@ -481,7 +479,7 @@ import { cgpaRound as _cgpaRound } from "../engine/recalc.js";
       const worstCgpa = Math.max(0.00, worstPoints / totalHours);
 
       resDiv.classList.remove("hidden");
-      resDiv.className = "mt-4 p-4 rounded-xl border border-purple-200 bg-purple-50 text-purple-950 text-sm leading-relaxed";
+      resDiv.className = "mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm leading-relaxed";
       resDiv.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
           <div class="p-3 bg-white rounded-xl border border-emerald-200 shadow-sm">
@@ -539,11 +537,73 @@ export function initSmartTools() {
   on("t4AddBtn", addBestWorstCourseRow); on("t4Btn", calculateBestWorstTool);
   const tbody = document.getElementById("bestWorstCoursesTable");
   if (!tbody) return () => {};
-  if (tbody.children.length === 0) { addBestWorstCourseRow(); addBestWorstCourseRow(); }
   const clk = (e) => { const b = e.target.closest && e.target.closest("[data-bw-remove]"); if (b) { const r = document.getElementById(b.getAttribute("data-bw-remove")); if (r) r.remove(); } };
   const inp = (e) => { const tr = e.target.closest && e.target.closest("tr"); if (tr) setTimeout(() => lockRow(tr), 0); };
   const chg = (e) => { const tr = e.target.closest && e.target.closest("tr"); if (tr) lockRow(tr); };
+
+  // ---- course suggestions for the scenario rows (parity with the fixed site) ----
+  const isSearch = (el) => !!(el && el.matches && el.matches('input[type="text"]'));
+  const listOf = (input) => input.parentElement && input.parentElement.querySelector(".autocomplete-items");
+  const closeLists = (keep) => tbody.querySelectorAll(".autocomplete-items").forEach((el) => { if (el !== keep) el.classList.add("hidden"); });
+  const renderList = (input) => {
+    const listDiv = listOf(input);
+    if (!listDiv) return;
+    const q = (input.value || "").trim();
+    closeLists(listDiv);
+    if (!q) { listDiv.classList.add("hidden"); listDiv.innerHTML = ""; return; }
+    const matches = searchCourseCatalog(q).slice(0, 10);
+    if (!matches.length) {
+      listDiv.innerHTML = '<div class="p-2 text-[11px] text-slate-500 text-center">لا توجد مادة مطابقة — اكتب الكود يدوياً</div>';
+      listDiv.classList.remove("hidden");
+      return;
+    }
+    listDiv.innerHTML = matches.map((c) => {
+      const name = (c.nameAr || "").replace(/"/g, "&quot;");
+      return '<div class="autocomplete-item flex items-center justify-between gap-2 p-2 cursor-pointer hover:bg-emerald-50" data-bw-pick="' + c.code + '" data-bw-name="' + name + '">' +
+        '<div class="text-right"><span class="font-mono font-black text-emerald-700 text-[11px]" dir="ltr">' + c.code + '</span>' +
+        '<span class="font-bold text-slate-800 text-[11px]"> ' + name + '</span></div>' +
+        '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">' + c.credits + ' ساعات</span></div>';
+    }).join("");
+    listDiv.classList.remove("hidden");
+  };
+  const pickSuggestion = (item) => {
+    const tr = item.closest("tr");
+    const input = tr && tr.querySelector('input[type="text"]');
+    if (!input) return;
+    const name = item.getAttribute("data-bw-name") || "";
+    input.value = item.getAttribute("data-bw-pick") + (name ? " - " + name : "");
+    const listDiv = listOf(input);
+    if (listDiv) { listDiv.classList.add("hidden"); listDiv.innerHTML = ""; }
+    lockRow(tr);
+  };
+  const suggest = (e) => { if (isSearch(e.target)) renderList(e.target); };
+  const focusIn = (e) => { if (isSearch(e.target) && e.target.value.trim()) renderList(e.target); };
+  const pickClick = (e) => {
+    const item = e.target.closest && e.target.closest("[data-bw-pick]");
+    if (item) { e.preventDefault(); pickSuggestion(item); }
+  };
+  const keys = (e) => {
+    if (!isSearch(e.target)) return;
+    const listDiv = listOf(e.target);
+    if (!listDiv || listDiv.classList.contains("hidden")) return;
+    const items = Array.prototype.slice.call(listDiv.querySelectorAll("[data-bw-pick]"));
+    if (!items.length) return;
+    let idx = items.findIndex((x) => x.classList.contains("bg-emerald-50"));
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = Math.min(items.length - 1, idx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = Math.max(0, idx - 1); }
+    else if (e.key === "Enter") { if (idx >= 0) { e.preventDefault(); pickSuggestion(items[idx]); } return; }
+    else if (e.key === "Escape") { listDiv.classList.add("hidden"); return; }
+    else return;
+    items.forEach((x, i) => x.classList.toggle("bg-emerald-50", i === idx));
+    items[idx].scrollIntoView({ block: "nearest" });
+  };
+  const outside = (e) => { if (!(e.target.closest && e.target.closest(".course-search-cell"))) closeLists(null); };
+  tbody.addEventListener("input", suggest);
+  tbody.addEventListener("focusin", focusIn);
+  tbody.addEventListener("click", pickClick);
+  tbody.addEventListener("keydown", keys);
+  document.addEventListener("click", outside);
   tbody.addEventListener("click", clk); tbody.addEventListener("input", inp, true); tbody.addEventListener("change", chg, true);
   const mo = new MutationObserver(() => tbody.querySelectorAll("tr").forEach(lockRow)); mo.observe(tbody, { childList: true });
-  return () => mo.disconnect();
+  return () => { mo.disconnect(); document.removeEventListener("click", outside); };
 }

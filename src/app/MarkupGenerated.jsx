@@ -579,7 +579,7 @@ export default function Markup(props) {
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                     <i data-lucide="compass" className="w-5 h-5" />
                   </div>
                   <div>
@@ -587,7 +587,7 @@ export default function Markup(props) {
                     <p className="text-xs text-slate-500">أدخل مقررات الفصل الحالي مع تحديد "التقدير الحلو" (المتفائل) و"التقدير الوحش" (المتعثر) لكل مادة.</p>
                   </div>
                 </div>
-                <button id="t4AddBtn" className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1">
+                <button id="t4AddBtn" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1">
                   <i data-lucide="plus" className="w-3.5 h-3.5" /><span>إضافة مادة للسيناريو</span>
                 </button>
               </div>
@@ -615,7 +615,7 @@ export default function Markup(props) {
                   <input type="number" step="0.01" id="t4_OldGpa" data-gpa-limit min={0} max={4} placeholder="مثال: 2.20" className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border rounded-lg" />
                 </div>
                 <div className="flex items-end">
-                  <button id="t4Btn" className="w-full py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold rounded-lg shadow">حساب السيناريوهات</button>
+                  <button id="t4Btn" className="w-full py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-lg shadow">حساب السيناريوهات</button>
                 </div>
               </div>
               <div id="t4_result" className="hidden" />
